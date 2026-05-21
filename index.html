@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RRRISK ANALYSIS — Legal Intelligence Platform</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ff-d:'Syne',system-ui,sans-serif;
+  --ff-b:'Outfit',system-ui,sans-serif;
+  --ff-m:'JetBrains Mono',monospace;
+  --sb-bg:#0D1014;
+  --sb-w:248px;
+  --bg:#edf0f4;
+  --card:#FFFFFF;
+  --t1:#111316;--t2:#3D4048;--t3:#868B8E;
+  --nardo:#868B8E;--nardo-l:#9BA0A3;--nardo-d:#6B6E71;--nardo-xd:#4A4D50;
+  --nardo-t15:rgba(155,160,163,0.15);--nardo-t08:rgba(155,160,163,0.08);
+  --critical:#C8201A;--high:#C45718;--medium:#B07D08;--low:#1A7D4A;--clear:#1A7D4A;
+  --e:cubic-bezier(0.4,0,0.2,1);--es:cubic-bezier(0.34,1.56,0.64,1);--eo:cubic-bezier(0.16,1,0.3,1);
+  --accent:#868B8E;--accent-bg:rgba(155,160,163,0.10);--accent-border:rgba(155,160,163,0.14);
+  --glass:rgba(255,255,255,0.72);--glass-border:rgba(255,255,255,0.65);
+  --glass-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 4px 6px rgba(0,0,0,0.03),0 16px 40px rgba(0,0,0,0.05);
+}
+:root[data-accent="slate"]{--accent:#868B8E;--accent-bg:rgba(155,160,163,0.10);--accent-border:rgba(155,160,163,0.14)}
+:root[data-accent="navy"]{--accent:#1E3A6E;--accent-bg:rgba(30,58,110,0.09);--accent-border:rgba(30,58,110,0.18)}
+:root[data-accent="forest"]{--accent:#1A6B3C;--accent-bg:rgba(26,107,60,0.09);--accent-border:rgba(26,107,60,0.18)}
+:root[data-accent="rose"]{--accent:#9B2335;--accent-bg:rgba(155,35,53,0.09);--accent-border:rgba(155,35,53,0.18)}
+:root[data-accent="amber"]{--accent:#7D5A00;--accent-bg:rgba(125,90,0,0.09);--accent-border:rgba(125,90,0,0.18)}
+
+html,body{height:100%;font-family:var(--ff-b);color:var(--t1);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 10%,rgba(210,218,235,0.55) 0%,transparent 65%),
+    radial-gradient(ellipse 55% 65% at 85% 85%,rgba(215,222,238,0.45) 0%,transparent 65%),
+    radial-gradient(ellipse 45% 40% at 55% 45%,rgba(220,225,235,0.3) 0%,transparent 65%),
+    #edf0f4;
+}
+
+/* ── PORTAL ── */
+#portal{
+  position:fixed;inset:0;z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  background:#0D1014;
+  transition:opacity 0.5s var(--eo),visibility 0.5s;
+}
+#portal.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.portal-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 700px 600px at 20% 50%,rgba(155,160,163,0.06) 0%,transparent 65%),
+    radial-gradient(ellipse 500px 500px at 80% 20%,rgba(155,160,163,0.04) 0%,transparent 65%);
+  pointer-events:none;
+}
+.portal-card{
+  position:relative;z-index:1;width:420px;max-width:calc(100vw - 32px);
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);
+  border-radius:24px;padding:40px;backdrop-filter:blur(32px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 32px 80px rgba(0,0,0,0.4);
+}
+.portal-logo{font-family:var(--ff-d);font-weight:800;font-size:22px;color:#fff;letter-spacing:-0.5px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.portal-logo-dot{width:8px;height:8px;border-radius:50%;background:var(--nardo-l);display:inline-block}
+.portal-sub{font-size:12px;color:rgba(155,160,163,0.7);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:32px}
+.portal-tabs{display:flex;gap:4px;background:rgba(255,255,255,0.05);border-radius:10px;padding:4px;margin-bottom:28px}
+.portal-tab{flex:1;padding:8px;border-radius:7px;border:none;background:transparent;color:rgba(255,255,255,0.4);font-family:var(--ff-b);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s var(--e)}
+.portal-tab.active{background:rgba(255,255,255,0.10);color:#fff}
+.portal-pane{display:none}.portal-pane.active{display:block}
+.pf-label{display:block;font-size:12px;font-weight:500;color:rgba(155,160,163,0.8);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px}
+.pf-input{width:100%;padding:11px 14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);border-radius:10px;color:#fff;font-family:var(--ff-b);font-size:14px;outline:none;transition:border-color 0.2s var(--e);margin-bottom:14px}
+.pf-input::placeholder{color:rgba(255,255,255,0.25)}
+.pf-input:focus{border-color:rgba(155,160,163,0.5)}
+.pf-error{font-size:12px;color:#E05A5A;margin-top:6px;display:none}
+.pf-error.show{display:block}
+.btn-primary{
+  width:100%;padding:12px;margin-top:18px;
+  background:rgba(155,160,163,0.20);border:1px solid rgba(155,160,163,0.30);
+  border-radius:10px;color:#fff;font-family:var(--ff-b);font-size:14px;font-weight:600;
+  cursor:pointer;letter-spacing:0.02em;transition:all 0.2s var(--e);
+  position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.btn-primary:hover{background:rgba(155,160,163,0.30);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0) scale(0.98)}
+.portal-legal{font-size:11px;color:rgba(155,160,163,0.4);text-align:center;margin-top:20px;line-height:1.6}
+.portal-demos{margin-top:16px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px}
+.portal-demos-title{font-size:10px;font-weight:600;color:rgba(155,160,163,0.4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.portal-demo-row{display:flex;justify-content:space-between;font-size:11px;color:rgba(155,160,163,0.6);padding:3px 0}
+.portal-demo-row strong{color:rgba(155,160,163,0.85);font-weight:500}
+
+/* OTP */
+.otp-row{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.otp-cell{width:44px;height:52px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.10);border-radius:10px;color:#fff;font-family:var(--ff-m);font-size:20px;font-weight:500;text-align:center;outline:none;transition:border-color 0.2s var(--e)}
+.otp-cell:focus{border-color:rgba(155,160,163,0.5)}
+.verify-title{font-family:var(--ff-d);font-size:18px;font-weight:700;color:#fff;margin-bottom:8px}
+.verify-sub{font-size:13px;color:rgba(155,160,163,0.7);line-height:1.5}
+.verify-resend{font-size:12px;color:rgba(155,160,163,0.5);text-align:center;margin-top:14px}
+.verify-resend span{color:rgba(155,160,163,0.9);cursor:pointer;text-decoration:underline}
+
+/* ── SUCCESS MODAL ── */
+#success-modal{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0D1014;opacity:0;visibility:hidden;transition:opacity 0.4s var(--eo),visibility 0.4s}
+#success-modal.show{opacity:1;visibility:visible}
+.sm-ring{width:100px;height:100px;border-radius:50%;border:2px solid rgba(26,125,74,0.3);display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:32px;animation:smRingPulse 2s ease infinite}
+@keyframes smRingPulse{0%,100%{box-shadow:0 0 0 0 rgba(26,125,74,0.2)}50%{box-shadow:0 0 0 20px rgba(26,125,74,0)}}
+.sm-icon{width:72px;height:72px;border-radius:50%;background:rgba(26,125,74,0.15);border:2px solid rgba(26,125,74,0.5);display:flex;align-items:center;justify-content:center}
+.sm-check{width:32px;height:32px;stroke:#1A7D4A;stroke-width:2.5;stroke-dasharray:48;stroke-dashoffset:48;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:smDraw 0.6s 0.3s var(--eo) forwards}
+@keyframes smDraw{to{stroke-dashoffset:0}}
+.sm-title{font-family:var(--ff-d);font-size:26px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-0.5px}
+.sm-sub{font-size:14px;color:rgba(155,160,163,0.7);margin-bottom:32px}
+.sm-progress{width:200px;height:3px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden}
+.sm-bar{height:100%;width:0;background:var(--nardo-l);border-radius:999px;transition:width 2s linear}
+
+/* ── CLEAR OVERLAY ── */
+#clear-overlay{position:fixed;inset:0;z-index:150;background:rgba(13,16,20,0.97);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity 0.4s var(--eo),visibility 0.4s}
+#clear-overlay.show{opacity:1;visibility:visible}
+.co-shield{position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:32px}
+.co-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(26,125,74,0.4);animation:coRingExpand 2s ease-out infinite}
+.co-ring:nth-child(2){animation-delay:0.5s}.co-ring:nth-child(3){animation-delay:1s}
+@keyframes coRingExpand{0%{transform:scale(0.8);opacity:0.7}100%{transform:scale(2.2);opacity:0}}
+.co-icon{width:80px;height:80px;border-radius:50%;background:rgba(26,125,74,0.12);border:2px solid rgba(26,125,74,0.4);display:flex;align-items:center;justify-content:center;z-index:1;animation:coIconPop 0.5s var(--es) both}
+@keyframes coIconPop{0%{transform:scale(0.5);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.co-title{font-family:var(--ff-d);font-size:28px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-0.5px;animation:coFadeUp 0.5s 0.2s var(--eo) both}
+.co-sub{font-size:14px;color:rgba(155,160,163,0.7);animation:coFadeUp 0.5s 0.35s var(--eo) both}
+.co-badge{margin-top:24px;padding:8px 20px;background:rgba(26,125,74,0.15);border:1px solid rgba(26,125,74,0.35);border-radius:999px;font-size:12px;font-weight:600;letter-spacing:0.08em;color:rgba(26,125,74,0.9);text-transform:uppercase;animation:coFadeUp 0.5s 0.5s var(--eo) both}
+.co-dismiss{margin-top:32px;background:none;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px 28px;color:rgba(255,255,255,0.5);font-family:var(--ff-b);font-size:13px;cursor:pointer;transition:all 0.2s var(--e);animation:coFadeUp 0.5s 0.65s var(--eo) both}
+.co-dismiss:hover{color:#fff;border-color:rgba(255,255,255,0.25)}
+@keyframes coFadeUp{0%{transform:translateY(12px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+/* ── FREEMIUM MODAL ── */
+#freemium-modal{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;background:rgba(13,16,20,0.6);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity 0.3s var(--eo),visibility 0.3s}
+#freemium-modal.show{opacity:1;visibility:visible}
+.fm-card{width:400px;max-width:calc(100vw - 32px);background:rgba(255,255,255,0.88);backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,0.75);border-radius:24px;padding:36px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 32px 80px rgba(0,0,0,0.18)}
+.fm-icon{width:52px;height:52px;border-radius:14px;background:rgba(0,0,0,0.04);border:1px solid rgba(0,0,0,0.07);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.fm-title{font-family:var(--ff-d);font-size:20px;font-weight:800;color:var(--t1);margin-bottom:8px}
+.fm-sub{font-size:14px;color:var(--t3);line-height:1.6;margin-bottom:24px}
+.fm-features{list-style:none;margin-bottom:24px}
+.fm-features li{font-size:13px;color:var(--t2);padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.05);display:flex;align-items:center;gap:10px}
+.fm-features li:last-child{border-bottom:none}
+.fm-check{width:16px;height:16px;color:var(--clear);flex-shrink:0}
+.fm-btn-upgrade{width:100%;padding:12px;background:var(--sb-bg);border:none;border-radius:10px;color:#fff;font-family:var(--ff-b);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:10px;transition:all 0.2s var(--e)}
+.fm-btn-upgrade:hover{background:#1E2328;transform:translateY(-1px)}
+.fm-btn-cancel{width:100%;padding:10px;background:none;border:1px solid rgba(0,0,0,0.10);border-radius:10px;color:var(--t3);font-family:var(--ff-b);font-size:13px;cursor:pointer;transition:all 0.2s var(--e)}
+.fm-btn-cancel:hover{color:var(--t2);border-color:rgba(0,0,0,0.20)}
+
+/* ── EDIT MEMBER MODAL ── */
+#edit-member-modal{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;background:rgba(13,16,20,0.5);backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:opacity 0.25s var(--eo),visibility 0.25s}
+#edit-member-modal.show{opacity:1;visibility:visible}
+.modal-card{width:380px;max-width:calc(100vw - 32px);background:rgba(255,255,255,0.90);backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,0.78);border-radius:20px;padding:28px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 24px 60px rgba(0,0,0,0.18)}
+.modal-title{font-family:var(--ff-d);font-size:17px;font-weight:800;color:var(--t1);margin-bottom:20px}
+.modal-actions{display:flex;gap:8px;margin-top:20px}
+
+/* ── APP SHELL ── */
+#app{display:none;height:100vh;flex-direction:row}
+#app.visible{display:flex}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sb-w);min-width:var(--sb-w);
+  background:var(--sb-bg);
+  display:flex;flex-direction:column;padding:24px 16px;
+  border-right:1px solid rgba(255,255,255,0.05);
+  position:relative;z-index:10;overflow:hidden;
+  transition:width 0.3s var(--eo),min-width 0.3s var(--eo);
+}
+#sidebar::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 300px 400px at 50% 0%,rgba(155,160,163,0.04) 0%,transparent 65%);pointer-events:none}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:4px 8px;margin-bottom:8px;overflow:hidden}
+.sb-logo-mark{width:32px;height:32px;border-radius:9px;background:rgba(155,160,163,0.12);border:1px solid rgba(155,160,163,0.20);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-text{font-family:var(--ff-d);font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px;line-height:1.1;white-space:nowrap}
+.sb-logo-sub{font-size:9px;color:rgba(155,160,163,0.5);letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap}
+.sb-divider{height:1px;background:rgba(255,255,255,0.06);margin:12px 0;flex-shrink:0}
+.sb-section-label{font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:rgba(155,160,163,0.35);padding:0 8px;margin-bottom:6px;margin-top:8px;white-space:nowrap;overflow:hidden}
+.sb-nav{display:flex;flex-direction:column;gap:2px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:rgba(155,160,163,0.55);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s var(--e);position:relative;border:1px solid transparent;user-select:none;overflow:hidden}
+.sb-item:hover{color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.04)}
+.sb-item.active{color:#fff;background:var(--accent-bg);border-color:var(--accent-border)}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;border-radius:0 2px 2px 0;background:var(--accent)}
+.sb-item-icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-item-text{white-space:nowrap;overflow:hidden;transition:opacity 0.2s var(--e)}
+.sb-badge{margin-left:auto;background:rgba(200,32,26,0.15);border:1px solid rgba(200,32,26,0.25);color:#E05A5A;font-family:var(--ff-m);font-size:10px;padding:1px 6px;border-radius:999px;min-width:18px;text-align:center;flex-shrink:0}
+.sb-spacer{flex:1}
+.sb-usage{padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-bottom:12px;overflow:hidden;transition:opacity 0.2s var(--e)}
+.sb-usage-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sb-usage-label{font-size:11px;color:rgba(155,160,163,0.5);font-weight:500;white-space:nowrap}
+.sb-usage-count{font-family:var(--ff-m);font-size:11px;color:rgba(155,160,163,0.7)}
+.sb-usage-bar{height:4px;background:rgba(255,255,255,0.07);border-radius:999px;overflow:hidden}
+.sb-usage-fill{height:100%;background:var(--nardo-l);border-radius:999px;transition:width 0.4s var(--eo)}
+.sb-usage-fill.warn{background:#C45718}.sb-usage-fill.danger{background:#C8201A}
+.sb-upgrade-btn{width:100%;margin-top:8px;padding:7px;border:1px solid rgba(155,160,163,0.20);border-radius:8px;background:none;color:rgba(155,160,163,0.7);font-family:var(--ff-b);font-size:11px;font-weight:500;cursor:pointer;transition:all 0.2s var(--e);display:none;white-space:nowrap}
+.sb-upgrade-btn.show{display:block}
+.sb-upgrade-btn:hover{color:#fff;border-color:rgba(155,160,163,0.4)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;cursor:pointer;border-radius:10px;transition:background 0.2s var(--e);margin-top:4px;overflow:hidden}
+.sb-user:hover{background:rgba(255,255,255,0.04)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:rgba(155,160,163,0.15);border:1.5px solid rgba(155,160,163,0.25);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:11px;font-weight:700;color:rgba(255,255,255,0.85);flex-shrink:0}
+.sb-user-info{flex:1;min-width:0;overflow:hidden}
+.sb-user-name{font-size:12px;font-weight:600;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-role{font-size:10px;color:rgba(155,160,163,0.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-logout{background:none;border:none;cursor:pointer;color:rgba(155,160,163,0.3);padding:4px;transition:color 0.2s var(--e);border-radius:6px;flex-shrink:0}
+.sb-logout:hover{color:rgba(155,160,163,0.8)}
+
+/* ── COMPACT SIDEBAR ── */
+body.sb-compact #sidebar{width:68px;min-width:68px}
+body.sb-compact .sb-logo-text,body.sb-compact .sb-logo-sub{opacity:0;width:0;overflow:hidden}
+body.sb-compact .sb-section-label{opacity:0;overflow:hidden;height:16px}
+body.sb-compact .sb-item-text{opacity:0;width:0;overflow:hidden}
+body.sb-compact .sb-item{justify-content:center;padding:9px 6px}
+body.sb-compact .sb-item.active::before{display:none}
+body.sb-compact .sb-usage{opacity:0;height:0;padding:0;margin:0;border:none}
+body.sb-compact .sb-user-info,.sb-compact .sb-logout{opacity:0;width:0;overflow:hidden}
+body.sb-compact .sb-user{justify-content:center}
+
+/* ── MAIN ── */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;background:#edf0f4}
+
+/* ── TOPBAR ── */
+.topbar{
+  display:flex;align-items:center;padding:16px 28px;
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,0.5);
+  box-shadow:0 1px 0 rgba(0,0,0,0.04);
+  position:sticky;top:0;z-index:5;gap:16px;min-height:60px;
+}
+.topbar-breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t3);flex:1}
+.topbar-breadcrumb .bc-sep{color:rgba(0,0,0,0.15)}
+.topbar-breadcrumb .bc-current{color:var(--t1);font-weight:600}
+.topbar-search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.65);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.8);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--t3);cursor:text;transition:border-color 0.2s var(--e);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9)}
+.topbar-search:hover{border-color:rgba(0,0,0,0.12)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.topbar-btn{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,0.65);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.8);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s var(--e);position:relative}
+.topbar-btn:hover{background:rgba(255,255,255,0.85);border-color:rgba(0,0,0,0.10)}
+.topbar-notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#C8201A;border:1.5px solid rgba(255,255,255,0.8)}
+.topbar-kbd{font-size:10px;color:var(--t3);background:rgba(0,0,0,0.04);border:1px solid rgba(0,0,0,0.08);border-radius:5px;padding:1px 6px;font-family:var(--ff-m);pointer-events:none}
+
+/* ── VIEWS + TRANSITIONS ── */
+.view{display:none;flex-direction:column;flex:1;padding:28px;gap:24px}
+.view.active{display:flex;animation:viewIn 0.32s cubic-bezier(0.16,1,0.3,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.view-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.view-title{font-family:var(--ff-d);font-size:24px;font-weight:800;color:var(--t1);letter-spacing:-0.5px}
+.view-sub{font-size:14px;color:var(--t3);margin-top:4px}
+.view-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+/* ── CARDS (GLASS) ── */
+.card{
+  background:rgba(255,255,255,0.72);
+  backdrop-filter:blur(28px) saturate(180%);
+  -webkit-backdrop-filter:blur(28px) saturate(180%);
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.65);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 4px 6px rgba(0,0,0,0.03),0 16px 40px rgba(0,0,0,0.05);
+}
+.card-pad{padding:24px}
+
+/* ── BUTTONS (GLASS) ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;font-family:var(--ff-b);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s var(--e);position:relative;overflow:hidden;letter-spacing:0.01em}
+.btn:active{transform:scale(0.97)}
+.btn::after{content:'';position:absolute;width:0;height:0;border-radius:50%;background:rgba(255,255,255,0.18);top:50%;left:50%;transform:translate(-50%,-50%);transition:width 0.4s ease,height 0.4s ease,opacity 0.4s ease;opacity:0}
+.btn:active::after{width:200px;height:200px;opacity:1}
+.btn-dark{background:rgba(13,16,20,0.90);color:#fff;border:1px solid rgba(255,255,255,0.08);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07),0 2px 8px rgba(0,0,0,0.2)}
+.btn-dark:hover{background:rgba(30,35,40,0.92);transform:translateY(-1px)}
+.btn-outline{background:rgba(255,255,255,0.65);color:var(--t2);border:1px solid rgba(255,255,255,0.85);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 2px 6px rgba(0,0,0,0.04)}
+.btn-outline:hover{background:rgba(255,255,255,0.85);border-color:rgba(0,0,0,0.08)}
+.btn-ghost{background:rgba(255,255,255,0.4);color:var(--t3);border:1px solid rgba(255,255,255,0.6)}
+.btn-ghost:hover{color:var(--t2);background:rgba(255,255,255,0.65)}
+.btn-danger{background:rgba(200,32,26,0.08);color:var(--critical);border:1px solid rgba(200,32,26,0.15)}
+.btn-danger:hover{background:rgba(200,32,26,0.14)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:7px}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat-card{background:rgba(255,255,255,0.68);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border-radius:16px;border:1px solid rgba(255,255,255,0.62);padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 2px 4px rgba(0,0,0,0.03),0 8px 24px rgba(0,0,0,0.04)}
+.stat-label{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.stat-value{font-family:var(--ff-m);font-size:30px;font-weight:500;color:var(--t1);line-height:1}
+.stat-change{font-size:12px;color:var(--t3);margin-top:6px;display:flex;align-items:center;gap:4px}
+.stat-change.up{color:var(--low)}.stat-change.down{color:var(--critical)}
+.stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.stat-icon.red{background:rgba(200,32,26,0.08)}.stat-icon.green{background:rgba(26,125,74,0.08)}.stat-icon.amber{background:rgba(176,125,8,0.08)}.stat-icon.blue{background:rgba(50,100,200,0.08)}
+
+/* ── GAUGE ── */
+.gauge-wrap{position:relative;width:160px;height:120px;margin:0 auto}
+.gauge-svg{width:160px;height:120px}
+.gauge-track{fill:none;stroke:rgba(0,0,0,0.06);stroke-width:10;stroke-linecap:round}
+.gauge-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s var(--eo)}
+.gauge-number{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-family:var(--ff-m);font-size:28px;font-weight:500;color:var(--t1);white-space:nowrap}
+.gauge-unit{font-size:14px;color:var(--t3);font-weight:400}
+
+/* ── RISK BADGE ── */
+.risk-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase}
+.risk-badge.critical{background:rgba(200,32,26,0.10);color:var(--critical);border:1px solid rgba(200,32,26,0.18)}
+.risk-badge.high{background:rgba(196,87,24,0.10);color:var(--high);border:1px solid rgba(196,87,24,0.18)}
+.risk-badge.medium{background:rgba(176,125,8,0.10);color:var(--medium);border:1px solid rgba(176,125,8,0.18)}
+.risk-badge.low{background:rgba(26,125,74,0.10);color:var(--low);border:1px solid rgba(26,125,74,0.18)}
+.risk-badge.clear{background:rgba(26,125,74,0.10);color:var(--low);border:1px solid rgba(26,125,74,0.18)}
+
+/* ── DASHBOARD LAYOUT ── */
+.dash-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dash-row-3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.section-title{font-size:13px;font-weight:700;color:var(--t1);letter-spacing:-0.1px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.section-title-sub{font-size:12px;font-weight:400;color:var(--t3)}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--t3);padding:0 12px 10px;text-align:left;border-bottom:1px solid rgba(0,0,0,0.06)}
+.data-table td{padding:12px;font-size:13px;color:var(--t2);border-bottom:1px solid rgba(0,0,0,0.04);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr{transition:background 0.15s var(--e)}
+.data-table tr:hover td{background:rgba(255,255,255,0.5)}
+.doc-name{font-size:13px;font-weight:500;color:var(--t1)}
+.doc-org{font-size:11px;color:var(--t3);margin-top:1px}
+.cat-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:rgba(0,0,0,0.05);color:var(--t2);border:1px solid rgba(0,0,0,0.07)}
+.num-cell{font-family:var(--ff-m);font-size:12px}
+.risk-dist-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04)}
+.risk-dist-row:last-child{border-bottom:none}
+.risk-dist-label{font-size:12px;color:var(--t2);width:110px;flex-shrink:0}
+.risk-dist-bar-wrap{flex:1;height:6px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden}
+.risk-dist-bar{height:100%;border-radius:999px;transition:width 0.8s var(--eo)}
+.risk-dist-val{font-family:var(--ff-m);font-size:11px;color:var(--t3);width:24px;text-align:right}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qa-item{padding:14px;border-radius:14px;background:rgba(255,255,255,0.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.75);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9);cursor:pointer;transition:all 0.2s var(--e);display:flex;flex-direction:column;gap:8px}
+.qa-item:hover{background:rgba(255,255,255,0.80);transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 6px 18px rgba(0,0,0,0.06)}
+.qa-item:active{transform:translateY(0)}
+.qa-icon{width:32px;height:32px;border-radius:9px;background:rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center}
+.qa-label{font-size:12px;font-weight:600;color:var(--t1)}
+.qa-desc{font-size:11px;color:var(--t3)}
+.pending-list{display:flex;flex-direction:column;gap:6px}
+.pending-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.7)}
+.pending-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pending-info{flex:1;min-width:0}
+.pending-name{font-size:13px;font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pending-meta{font-size:11px;color:var(--t3)}
+.pending-btn{padding:4px 10px;border-radius:7px;border:1px solid rgba(0,0,0,0.10);background:rgba(255,255,255,0.8);color:var(--t2);font-size:11px;font-weight:500;cursor:pointer;transition:all 0.15s var(--e);white-space:nowrap;font-family:var(--ff-b)}
+.pending-btn:hover{background:var(--sb-bg);color:#fff;border-color:var(--sb-bg)}
+
+/* ── TREND CHART ── */
+.trend-wrap{padding-top:4px}
+.trend-labels{display:flex;justify-content:space-between;margin-top:6px}
+.trend-label{font-size:10px;color:var(--t3);font-family:var(--ff-m)}
+
+/* ── ANALYSE ── */
+.drop-zone{border:2px dashed rgba(0,0,0,0.10);border-radius:16px;padding:48px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;cursor:pointer;transition:all 0.2s var(--e);background:rgba(255,255,255,0.3)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--nardo-l);background:rgba(155,160,163,0.06)}
+.drop-icon{color:var(--t3)}
+.drop-title{font-size:15px;font-weight:600;color:var(--t2)}
+.drop-sub{font-size:13px;color:var(--t3)}
+.drop-formats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.drop-format{padding:2px 8px;border-radius:999px;background:rgba(0,0,0,0.05);font-size:11px;font-weight:500;color:var(--t3);font-family:var(--ff-m)}
+#file-input{display:none}
+.analyse-options{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.opt-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:8px;letter-spacing:0.03em}
+.cat-pills{display:flex;flex-wrap:wrap;gap:6px}
+.cat-pill-sel{padding:6px 12px;border-radius:999px;border:1.5px solid rgba(0,0,0,0.10);background:rgba(255,255,255,0.65);color:var(--t3);font-size:12px;font-weight:500;font-family:var(--ff-b);cursor:pointer;transition:all 0.2s var(--e)}
+.cat-pill-sel:hover{border-color:var(--accent);color:var(--t1)}
+.cat-pill-sel.sel{background:var(--sb-bg);border-color:var(--sb-bg);color:#fff}
+.analyse-actions{display:flex;align-items:center;gap:12px}
+.file-selected{display:none;flex-direction:column;gap:8px;padding:16px;border-radius:12px;background:rgba(26,125,74,0.05);border:1px solid rgba(26,125,74,0.15)}
+.file-selected.show{display:flex}
+.fs-row{display:flex;align-items:center;gap:10px}
+.fs-name{font-size:14px;font-weight:500;color:var(--t1)}
+.fs-meta{font-size:12px;color:var(--t3)}
+#analysis-progress{display:none}
+#analysis-progress.show{display:flex;flex-direction:column;gap:16px}
+.ap-steps{display:flex;flex-direction:column;gap:8px}
+.ap-step{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.4);border:1px solid rgba(0,0,0,0.05);transition:all 0.3s var(--e)}
+.ap-step.done{background:rgba(26,125,74,0.06);border-color:rgba(26,125,74,0.15)}
+.ap-step.active{background:rgba(255,255,255,0.65);border-color:rgba(155,160,163,0.18)}
+.ap-step-icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ap-step-label{font-size:13px;font-weight:500;color:var(--t2)}
+.ap-step-label.done{color:var(--low)}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESULTS ── */
+.results-header{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start}
+.results-doc-name{font-family:var(--ff-d);font-size:18px;font-weight:800;color:var(--t1);margin-bottom:4px}
+.results-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--t3)}
+.results-meta-sep{color:rgba(0,0,0,0.15)}
+.results-gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.results-gauge-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--t3)}
+.findings-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:rgba(255,255,255,0.4);border-bottom:1px solid rgba(0,0,0,0.05)}
+.findings-toolbar select{padding:6px 10px;border-radius:8px;border:1px solid rgba(0,0,0,0.10);background:rgba(255,255,255,0.8);color:var(--t2);font-family:var(--ff-b);font-size:12px;outline:none;cursor:pointer;backdrop-filter:blur(8px)}
+.findings-count{font-size:12px;color:var(--t3);margin-left:auto}
+.findings-count strong{color:var(--t1);font-weight:700}
+.finding-item{border-bottom:1px solid rgba(0,0,0,0.05)}
+.finding-item:last-child{border-bottom:none}
+.finding-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background 0.15s var(--e)}
+.finding-header:hover{background:rgba(255,255,255,0.4)}
+.finding-sev{padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;flex-shrink:0}
+.finding-sev.critical{background:rgba(200,32,26,0.10);color:var(--critical)}.finding-sev.high{background:rgba(196,87,24,0.10);color:var(--high)}.finding-sev.medium{background:rgba(176,125,8,0.10);color:var(--medium)}.finding-sev.low{background:rgba(26,125,74,0.10);color:var(--low)}
+.finding-info{flex:1;min-width:0}
+.finding-clause{font-size:13px;font-weight:600;color:var(--t1)}
+.finding-desc{font-size:12px;color:var(--t3);margin-top:2px}
+.finding-page{font-size:11px;color:var(--t3);font-family:var(--ff-m);flex-shrink:0}
+.finding-status-tag{flex-shrink:0;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;letter-spacing:0.05em;text-transform:uppercase}
+.finding-status-tag.accepted{background:rgba(26,125,74,0.10);color:var(--low)}.finding-status-tag.dismissed{background:rgba(0,0,0,0.05);color:var(--t3)}
+.chevron-icon{flex-shrink:0;transition:transform 0.2s var(--e);color:var(--t3)}
+.chevron-icon.open{transform:rotate(180deg)}
+.finding-body{display:none;padding:0 16px 16px;animation:slideDown 0.2s var(--eo) both}
+.finding-body.open{display:block}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.clause-block{border-radius:10px;padding:14px;margin-bottom:10px}
+.clause-block.original{background:rgba(200,32,26,0.04);border:1px solid rgba(200,32,26,0.12);border-left:3px solid rgba(200,32,26,0.4)}
+.clause-block.fix{background:rgba(26,125,74,0.04);border:1px solid rgba(26,125,74,0.12);border-left:3px solid rgba(26,125,74,0.4)}
+.cb-label{font-size:10px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.clause-block.original .cb-label{color:var(--critical)}.clause-block.fix .cb-label{color:var(--low)}
+.cb-text{font-size:12px;line-height:1.65;color:var(--t2);font-style:italic}
+.cb-authority{margin-top:8px;font-size:11px;color:var(--t3);display:flex;align-items:center;gap:5px}
+.finding-actions{display:flex;align-items:center;gap:8px;margin-top:12px}
+.btn-accept{padding:7px 14px;border-radius:8px;border:none;background:rgba(26,125,74,0.10);color:var(--low);font-family:var(--ff-b);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s var(--e);display:flex;align-items:center;gap:6px}
+.btn-accept:hover{background:rgba(26,125,74,0.18)}
+.btn-dismiss{padding:7px 14px;border-radius:8px;border:1px solid rgba(0,0,0,0.10);background:rgba(255,255,255,0.65);color:var(--t3);font-family:var(--ff-b);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s var(--e)}
+.btn-dismiss:hover{color:var(--t2);border-color:rgba(0,0,0,0.18)}
+.finding-note{font-size:12px;color:var(--t3);margin-left:auto;font-style:italic}
+
+/* ── HISTORY ── */
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-bar select,.filter-bar input{padding:7px 10px;border-radius:8px;border:1px solid rgba(0,0,0,0.10);background:rgba(255,255,255,0.75);backdrop-filter:blur(8px);color:var(--t2);font-family:var(--ff-b);font-size:12px;outline:none}
+.filter-bar input[type=text]{min-width:200px}
+.filter-label{font-size:12px;color:var(--t3);font-weight:500}
+.cat-tabs{display:flex;gap:2px;overflow-x:auto;padding-bottom:2px}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:7px 14px;border-radius:8px;border:none;background:none;font-family:var(--ff-b);font-size:12px;font-weight:500;color:var(--t3);cursor:pointer;transition:all 0.2s var(--e);white-space:nowrap}
+.cat-tab:hover{color:var(--t1);background:rgba(255,255,255,0.55)}
+.cat-tab.active{background:var(--sb-bg);color:#fff}
+
+/* ── REPORTS ── */
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mini-bar-chart{display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.mbc-row{display:flex;align-items:center;gap:10px}
+.mbc-label{font-size:12px;color:var(--t2);width:140px;flex-shrink:0}
+.mbc-bar-wrap{flex:1;height:8px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden}
+.mbc-bar{height:100%;border-radius:999px;transition:width 0.8s var(--eo)}
+.mbc-val{font-family:var(--ff-m);font-size:11px;color:var(--t3);width:30px;text-align:right}
+.donut-wrap{display:flex;align-items:center;gap:24px;padding:16px 0}
+.donut-legend{display:flex;flex-direction:column;gap:8px}
+.donut-legend-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.donut-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ── SETTINGS ── */
+.settings-grid{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+.settings-nav{display:flex;flex-direction:column;gap:2px}
+.settings-nav-item{padding:8px 12px;border-radius:9px;font-size:13px;font-weight:500;color:var(--t3);cursor:pointer;transition:all 0.15s var(--e);border:1px solid transparent}
+.settings-nav-item:hover{color:var(--t1);background:rgba(255,255,255,0.55)}
+.settings-nav-item.active{color:var(--t1);background:rgba(255,255,255,0.72);border-color:rgba(255,255,255,0.65);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9)}
+.settings-pane{display:none}
+.settings-pane.active{display:block}
+.form-group{margin-bottom:18px}
+.form-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:6px;display:block;letter-spacing:0.03em}
+.form-input{width:100%;padding:10px 12px;background:rgba(255,255,255,0.75);border:1px solid rgba(0,0,0,0.10);border-radius:10px;color:var(--t1);font-family:var(--ff-b);font-size:13px;outline:none;transition:border-color 0.2s var(--e)}
+.form-input:focus{border-color:var(--nardo-l)}
+.form-helper{font-size:11px;color:var(--t3);margin-top:5px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── APPEARANCE SETTINGS ── */
+.accent-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.accent-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;transition:all 0.2s var(--e);border:2px solid transparent;position:relative}
+.accent-swatch:hover{transform:scale(1.1)}
+.accent-swatch.active::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--t2)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.05)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:13px;color:var(--t2)}
+.toggle-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.toggle-switch{width:44px;height:24px;border-radius:999px;background:rgba(0,0,0,0.12);position:relative;cursor:pointer;transition:background 0.2s var(--e);flex-shrink:0;border:none}
+.toggle-switch.on{background:var(--sb-bg)}
+.toggle-switch::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left 0.2s var(--e);box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+.toggle-switch.on::after{left:23px}
+
+/* ── PLAN CARDS ── */
+.plan-card{border-radius:14px;padding:20px;border:1.5px solid rgba(0,0,0,0.08);background:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.2s var(--e);position:relative}
+.plan-card:hover{border-color:rgba(0,0,0,0.15)}
+.plan-card.current{border-color:var(--accent);background:rgba(255,255,255,0.72)}
+.plan-name{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.plan-price{font-family:var(--ff-m);font-size:22px;color:var(--t1);margin-bottom:8px}
+.plan-price span{font-size:12px;color:var(--t3);font-family:var(--ff-b)}
+.plan-feature{font-size:12px;color:var(--t3);padding:3px 0;display:flex;align-items:center;gap:6px}
+.plan-current-tag{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(155,160,163,0.15);color:var(--nardo-d)}
+
+/* ── POLICY CONTENT ── */
+.policy-tabs{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:24px}
+.policy-tab{padding:7px 14px;border-radius:8px;border:none;background:none;font-family:var(--ff-b);font-size:12px;font-weight:500;color:var(--t3);cursor:pointer;transition:all 0.2s var(--e)}
+.policy-tab.active{background:rgba(255,255,255,0.75);color:var(--t1);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9)}
+.policy-tab:hover{color:var(--t1);background:rgba(255,255,255,0.5)}
+.policy-pane{display:none}.policy-pane.active{display:block}
+.policy-section{margin-bottom:24px}
+.policy-h{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.policy-p{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:10px}
+.policy-list{list-style:none;margin-bottom:10px}
+.policy-list li{font-size:13px;color:var(--t2);line-height:1.7;padding:3px 0 3px 16px;position:relative}
+.policy-list li::before{content:'';position:absolute;left:0;top:11px;width:5px;height:5px;border-radius:50%;background:var(--t3)}
+
+/* ── TEAM ── */
+.member-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(0,0,0,0.05)}
+.member-row:last-child{border-bottom:none}
+.member-avatar{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.06);border:1.5px solid rgba(0,0,0,0.08);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:11px;font-weight:700;color:var(--t2);flex-shrink:0}
+.member-info{flex:1;min-width:0}
+.member-name{font-size:13px;font-weight:600;color:var(--t1)}
+.member-email{font-size:12px;color:var(--t3)}
+.member-role{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,0.05);color:var(--t2)}
+.member-role.admin{background:rgba(155,160,163,0.12);color:var(--nardo-xd)}
+.member-actions{display:flex;gap:6px}
+.invite-form{display:none;padding:20px;border-top:1px solid rgba(0,0,0,0.06)}
+.invite-form.show{display:block}
+.seat-bar-wrap{height:8px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden;margin:8px 0}
+.seat-bar{height:100%;border-radius:999px;background:var(--sb-bg);transition:width 0.6s var(--eo)}
+
+/* ── PRICING VIEW ── */
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:820px}
+.pricing-card{border-radius:24px;padding:32px;background:rgba(255,255,255,0.72);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,0.65);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 8px 32px rgba(0,0,0,0.05);position:relative;transition:all 0.2s var(--e)}
+.pricing-card:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 16px 48px rgba(0,0,0,0.08)}
+.pricing-card.featured{border:1.5px solid rgba(13,16,20,0.15);background:rgba(255,255,255,0.85)}
+.pricing-badge{position:absolute;top:24px;right:24px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--sb-bg);color:#fff}
+.pricing-plan{font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+.pricing-price{font-family:var(--ff-m);font-size:42px;font-weight:500;color:var(--t1);line-height:1;margin-bottom:6px}
+.pricing-price-sub{font-family:var(--ff-b);font-size:14px;color:var(--t3)}
+.pricing-desc{font-size:13px;color:var(--t3);line-height:1.6;margin:16px 0}
+.pricing-divider{height:1px;background:rgba(0,0,0,0.06);margin:20px 0}
+.pricing-feature{display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:13px;color:var(--t2)}
+.pricing-feature-icon{width:16px;height:16px;flex-shrink:0;margin-top:1px}
+.pricing-cta{margin-top:28px;width:100%;padding:14px;border-radius:12px;font-family:var(--ff-b);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s var(--e);letter-spacing:0.01em}
+.pricing-cta-dark{background:var(--sb-bg);color:#fff;border:1px solid rgba(255,255,255,0.08);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07),0 4px 12px rgba(0,0,0,0.2)}
+.pricing-cta-dark:hover{background:#1E2328;transform:translateY(-1px)}
+.pricing-cta-outline{background:rgba(255,255,255,0.65);color:var(--t1);border:1.5px solid rgba(0,0,0,0.15);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9)}
+.pricing-cta-outline:hover{background:rgba(255,255,255,0.85)}
+.pricing-note{font-size:11px;color:var(--t3);text-align:center;margin-top:12px}
+.pricing-enterprise-note{margin-top:48px;max-width:620px;padding:24px;border-radius:16px;background:rgba(255,255,255,0.55);border:1px solid rgba(255,255,255,0.7);box-shadow:inset 0 1px 0 rgba(255,255,255,0.9)}
+.pricing-enterprise-note p{font-size:13px;color:var(--t2);line-height:1.7}
+
+/* ── ADMIN VIEW ── */
+.admin-firm-header{display:flex;align-items:center;gap:16px;padding:20px;background:rgba(13,16,20,0.04);border-radius:14px;border:1px solid rgba(0,0,0,0.06);margin-bottom:4px}
+.admin-firm-avatar{width:48px;height:48px;border-radius:14px;background:var(--sb-bg);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.admin-firm-name{font-size:16px;font-weight:700;color:var(--t1)}
+.admin-firm-meta{font-size:12px;color:var(--t3);margin-top:2px}
+.admin-plan-badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(13,16,20,0.08);color:var(--t2);margin-left:auto}
+.admin-user-table{width:100%;border-collapse:collapse}
+.admin-user-table th{font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--t3);padding:8px 12px 10px;text-align:left;border-bottom:1px solid rgba(0,0,0,0.06)}
+.admin-user-table td{padding:12px;font-size:13px;color:var(--t2);border-bottom:1px solid rgba(0,0,0,0.04);vertical-align:middle}
+.admin-user-table tr:last-child td{border-bottom:none}
+.admin-user-table tr:hover td{background:rgba(255,255,255,0.5)}
+.role-select,.plan-select{padding:4px 8px;border-radius:7px;border:1px solid rgba(0,0,0,0.10);background:rgba(255,255,255,0.75);color:var(--t2);font-family:var(--ff-b);font-size:11px;outline:none;cursor:pointer}
+
+/* ── EMPTY STATE ── */
+.empty-state{padding:60px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty-icon{color:rgba(0,0,0,0.15);margin-bottom:4px}
+.empty-title{font-size:15px;font-weight:600;color:var(--t2)}
+.empty-sub{font-size:13px;color:var(--t3);max-width:280px;line-height:1.6}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:500;background:rgba(13,16,20,0.92);backdrop-filter:blur(16px);color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.08);transform:translateY(20px);opacity:0;transition:all 0.3s var(--es);pointer-events:none;max-width:320px;display:flex;align-items:center;gap:10px}
+#toast.show{transform:translateY(0);opacity:1}
+.kbd-hint{font-family:var(--ff-m);font-size:10px;color:var(--t3);background:rgba(0,0,0,0.05);border:1px solid rgba(0,0,0,0.08);border-radius:4px;padding:1px 5px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}.dash-row,.dash-row-3{grid-template-columns:1fr}.analyse-options{grid-template-columns:1fr}.report-grid{grid-template-columns:1fr}.settings-grid{grid-template-columns:1fr}.settings-nav{flex-direction:row;overflow-x:auto}.form-row{grid-template-columns:1fr}.pricing-grid{grid-template-columns:1fr}}
+@media(max-width:640px){:root{--sb-w:0px}#sidebar{display:none}.stats-grid{grid-template-columns:1fr 1fr}.view{padding:16px}}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.12);border-radius:999px}::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,0.2)}
+</style>
+</head>
+<body>
+
+<!-- PORTAL -->
+<div id="portal">
+  <div class="portal-bg"></div>
+  <div class="portal-card">
+    <div class="portal-logo"><div class="portal-logo-dot"></div>RRRISK ANALYSIS</div>
+    <div class="portal-sub">Legal Intelligence Platform &mdash; RRR &amp; Co.</div>
+    <div class="portal-tabs">
+      <button class="portal-tab active" onclick="switchPortalTab('login')">Sign In</button>
+      <button class="portal-tab" onclick="switchPortalTab('signup')">Create Account</button>
+    </div>
+    <div class="portal-pane active" id="pane-login">
+      <label class="pf-label">Email Address</label>
+      <input class="pf-input" id="l-email" type="email" placeholder="you@firm.com" autocomplete="email">
+      <label class="pf-label">Password</label>
+      <input class="pf-input" id="l-pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password">
+      <div class="pf-error" id="l-error">Incorrect email or password.</div>
+      <button class="btn-primary" onclick="handleLogin()">Sign In &rarr;</button>
+      <div class="portal-demos">
+        <div class="portal-demos-title">Demo Accounts</div>
+        <div class="portal-demo-row"><span>Admin / Pro</span><strong>ronav@info-rrr.com / rrrisk2026</strong></div>
+        <div class="portal-demo-row"><span>Enterprise Admin</span><strong>admin@pembtonchambers.co.uk / Pemberton2026</strong></div>
+        <div class="portal-demo-row"><span>Premium Individual</span><strong>premium@legaledge.co.uk / LegalEdge2026</strong></div>
+        <div class="portal-demo-row"><span>Free Demo</span><strong>demo@rrrisk.com / demo1234</strong></div>
+      </div>
+    </div>
+    <div class="portal-pane" id="pane-signup">
+      <label class="pf-label">Full Name</label>
+      <input class="pf-input" id="s-name" type="text" placeholder="Your Name">
+      <label class="pf-label">Email Address</label>
+      <input class="pf-input" id="s-email" type="email" placeholder="you@firm.com">
+      <label class="pf-label">Firm / Organisation</label>
+      <input class="pf-input" id="s-org" type="text" placeholder="e.g. Pemberton &amp; Associates">
+      <label class="pf-label">Password</label>
+      <input class="pf-input" id="s-pass" type="password" placeholder="Min. 8 characters">
+      <div class="pf-error" id="s-error">Please fill in all fields.</div>
+      <button class="btn-primary" onclick="handleSignup()">Create Account &rarr;</button>
+      <p class="portal-legal">By creating an account you agree to the RRRISK Terms of Service.</p>
+    </div>
+    <div class="portal-pane" id="pane-verify">
+      <div class="verify-title">Verify Your Email</div>
+      <div class="verify-sub">A 6-digit code has been sent. Enter it below to activate your account.</div>
+      <div class="otp-row">
+        <input class="otp-cell" id="otp-0" maxlength="1" inputmode="numeric" oninput="otpInput(0)">
+        <input class="otp-cell" id="otp-1" maxlength="1" inputmode="numeric" oninput="otpInput(1)">
+        <input class="otp-cell" id="otp-2" maxlength="1" inputmode="numeric" oninput="otpInput(2)">
+        <input class="otp-cell" id="otp-3" maxlength="1" inputmode="numeric" oninput="otpInput(3)">
+        <input class="otp-cell" id="otp-4" maxlength="1" inputmode="numeric" oninput="otpInput(4)">
+        <input class="otp-cell" id="otp-5" maxlength="1" inputmode="numeric" oninput="otpInput(5)">
+      </div>
+      <div class="pf-error" id="v-error">Incorrect code. Please try again.</div>
+      <button class="btn-primary" onclick="handleVerify()">Verify &amp; Continue &rarr;</button>
+      <div class="verify-resend">Didn't receive it? <span onclick="resendCode()">Resend code</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div id="success-modal">
+  <div class="sm-ring"><div class="sm-icon"><svg class="sm-check" viewBox="0 0 32 32"><polyline points="6,17 13,24 26,9"/></svg></div></div>
+  <div class="sm-title">Account Created</div>
+  <div class="sm-sub">Welcome to RRRISK ANALYSIS &mdash; RRR &amp; Co. Legal Intelligence</div>
+  <div class="sm-progress"><div class="sm-bar" id="sm-bar"></div></div>
+</div>
+
+<!-- CLEAR OVERLAY -->
+<div id="clear-overlay">
+  <div class="co-shield">
+    <div class="co-ring"></div><div class="co-ring"></div><div class="co-ring"></div>
+    <div class="co-icon">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 4L6 9v9c0 8.284 5.373 15.627 12 18 6.627-2.373 12-9.716 12-18V9L18 4z" stroke="rgba(26,125,74,0.7)" stroke-width="1.5" fill="rgba(26,125,74,0.08)"/><polyline points="12,18 16,22 24,14" stroke="#1A7D4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </div>
+  </div>
+  <div class="co-title">Document Clear</div>
+  <div class="co-sub">No risk findings identified in this document</div>
+  <div class="co-badge">Compliant &mdash; England &amp; Wales</div>
+  <button class="co-dismiss" onclick="dismissClear()">View Full Report &rarr;</button>
+</div>
+
+<!-- FREEMIUM MODAL -->
+<div id="freemium-modal">
+  <div class="fm-card">
+    <div class="fm-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color:var(--nardo-d)"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg></div>
+    <div class="fm-title">Weekly Limit Reached</div>
+    <div class="fm-sub">Your free plan includes 10 analyses per week. Upgrade to RRRISK Pro for unlimited analysis.</div>
+    <ul class="fm-features">
+      <li><svg class="fm-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,8 6,11 13,5"/></svg>Unlimited document analyses</li>
+      <li><svg class="fm-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,8 6,11 13,5"/></svg>All UK contract categories</li>
+      <li><svg class="fm-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,8 6,11 13,5"/></svg>AI clause redrafting &amp; export</li>
+      <li><svg class="fm-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,8 6,11 13,5"/></svg>Priority support</li>
+    </ul>
+    <button class="fm-btn-upgrade" onclick="closeFreemiumModal();navigate('pricing')">View Pricing Plans</button>
+    <button class="fm-btn-cancel" onclick="closeFreemiumModal()">Continue on Free Plan</button>
+  </div>
+</div>
+
+<!-- EDIT MEMBER MODAL -->
+<div id="edit-member-modal">
+  <div class="modal-card">
+    <div class="modal-title" id="edit-member-name">Edit Member</div>
+    <input type="hidden" id="edit-member-uid">
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <select class="form-input" id="em-role">
+        <option value="Analyst">Analyst</option>
+        <option value="Senior Analyst">Senior Analyst</option>
+        <option value="Partner">Partner</option>
+        <option value="Administrator">Administrator</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Plan</label>
+      <select class="form-input" id="em-plan">
+        <option value="free">Free</option>
+        <option value="pro">Pro</option>
+        <option value="enterprise">Enterprise</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-dark btn-sm" onclick="saveEditMember()">Save Changes</button>
+      <button class="btn btn-outline btn-sm" onclick="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,8 6,11 13,5"/></svg>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1L2 4v5c0 3.866 2.582 7.292 6 8.5C11.418 16.292 14 12.866 14 9V4L8 1z" fill="rgba(155,160,163,0.4)" stroke="rgba(155,160,163,0.6)" stroke-width="0.75"/></svg>
+      </div>
+      <div><div class="sb-logo-text">RRRISK</div><div class="sb-logo-sub">ANALYSIS</div></div>
+    </div>
+    <div class="sb-divider"></div>
+    <div class="sb-section-label">Platform</div>
+    <div class="sb-nav">
+      <div class="sb-item active" data-view="dashboard" onclick="navigate('dashboard')">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></div>
+        <span class="sb-item-text">Dashboard</span>
+      </div>
+      <div class="sb-item" data-view="analyze" onclick="navigate('analyze')">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 1H3a1 1 0 00-1 1v12a1 1 0 001 1h10a1 1 0 001-1V6L9 1z"/><path d="M9 1v5h5"/><path d="M5 9h6M5 11.5h4"/></svg></div>
+        <span class="sb-item-text">Analyse Document</span>
+        <span class="sb-badge" id="sb-usage-badge" style="display:none"></span>
+      </div>
+      <div class="sb-item" data-view="history" onclick="navigate('history')">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg></div>
+        <span class="sb-item-text">History</span>
+      </div>
+      <div class="sb-item" data-view="reports" onclick="navigate('reports')">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h2V8H2zM7 12h2V4H7zM12 12h2V6h-2z"/></svg></div>
+        <span class="sb-item-text">Reports</span>
+      </div>
+    </div>
+    <div class="sb-section-label" id="sb-admin-section" style="display:none">Administration</div>
+    <div class="sb-nav" id="sb-admin-nav" style="display:none">
+      <div class="sb-item" data-view="team" onclick="navigate('team')">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="5" r="2.5"/><path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5"/><circle cx="12" cy="5" r="2"/><path d="M12 10c1.66 0 3 1.34 3 3"/></svg></div>
+        <span class="sb-item-text">Team Management</span>
+      </div>
+      <div class="sb-item" data-view="admin" id="sb-firm-overview-item" onclick="navigate('admin')" style="display:none">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="3" width="14" height="10" rx="1.5"/><path d="M5 7h6M5 10h4"/></svg></div>
+        <span class="sb-item-text">Firm Overview</span>
+      </div>
+    </div>
+    <div class="sb-section-label">Account</div>
+    <div class="sb-nav">
+      <div class="sb-item" data-view="settings" onclick="navigate('settings')">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06"/></svg></div>
+        <span class="sb-item-text">Settings</span>
+      </div>
+      <div class="sb-item" data-view="pricing" onclick="navigate('pricing')">
+        <div class="sb-item-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 1H4a1 1 0 00-1 1v2l8 8a1.5 1.5 0 002.12 0l2-2a1.5 1.5 0 000-2.12L7 1"/><circle cx="5.5" cy="5.5" r="1"/></svg></div>
+        <span class="sb-item-text">Pricing</span>
+      </div>
+    </div>
+    <div class="sb-spacer"></div>
+    <div class="sb-usage" id="sb-usage-block">
+      <div class="sb-usage-row">
+        <span class="sb-usage-label">Weekly Analyses</span>
+        <span class="sb-usage-count" id="sb-usage-count">0 / 10</span>
+      </div>
+      <div class="sb-usage-bar"><div class="sb-usage-fill" id="sb-usage-fill" style="width:0%"></div></div>
+      <button class="sb-upgrade-btn" id="sb-upgrade-btn" onclick="showFreemiumModal()">Upgrade to Pro &uarr;</button>
+    </div>
+    <div class="sb-user" onclick="navigate('settings')">
+      <div class="sb-avatar" id="sb-avatar">RK</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name" id="sb-name">Ronav Kumar</div>
+        <div class="sb-user-role" id="sb-role">Administrator</div>
+      </div>
+      <button class="sb-logout" onclick="handleLogout(event)" title="Sign out">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 2H2a1 1 0 00-1 1v8a1 1 0 001 1h3M9 10l4-3-4-3M13 7H5"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div class="topbar">
+      <div class="topbar-breadcrumb" id="topbar-breadcrumb">
+        <span>RRRISK</span>
+        <span class="bc-sep">/</span>
+        <span class="bc-current" id="bc-current">Dashboard</span>
+      </div>
+      <div class="topbar-search" onclick="document.getElementById('global-search').focus()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/><path d="M10 10l2.5 2.5"/></svg>
+        <input id="global-search" style="border:none;background:none;outline:none;font-family:var(--ff-b);font-size:13px;color:var(--t2);width:160px" placeholder="Search analyses..." oninput="handleSearch(this.value)">
+        <span class="topbar-kbd">Ctrl K</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-btn" title="Notifications"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1a5 5 0 015 5c0 3 1 4 2 5H1c1-1 2-2 2-5a5 5 0 015-5z"/><path d="M6.5 14a1.5 1.5 0 003 0"/></svg><div class="topbar-notif-dot"></div></div>
+        <div class="topbar-btn" title="Install App" onclick="showInstallPrompt()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v9M5 7l3 3 3-3M2 12v2a1 1 0 001 1h10a1 1 0 001-1v-2"/></svg></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="view-header">
+        <div><div class="view-title" id="dash-greeting">Good morning</div><div class="view-sub">Here is your firm's risk intelligence overview</div></div>
+        <div class="view-actions"><button class="btn btn-dark" onclick="navigate('analyze')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>New Analysis</button></div>
+      </div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div id="dash-admin-panel"></div>
+      <div class="dash-row-3">
+        <div class="card card-pad">
+          <div class="section-title">Recent Analyses<span class="section-title-sub"><a href="javascript:navigate('history')" style="color:var(--nardo-d);text-decoration:none;font-size:12px">View all &rarr;</a></span></div>
+          <div id="dash-recent-table"></div>
+        </div>
+        <div class="card card-pad">
+          <div class="section-title">Quick Actions</div>
+          <div class="qa-grid">
+            <div class="qa-item" onclick="navigate('analyze')"><div class="qa-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 2v8M5 7l3 3 3-3M2 12v2a1 1 0 001 1h10a1 1 0 001-1v-2"/></svg></div><div class="qa-label">Upload Document</div><div class="qa-desc">Start a new analysis</div></div>
+            <div class="qa-item" onclick="navigate('reports')"><div class="qa-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h2V8H2zM7 12h2V4H7zM12 12h2V6h-2z"/></svg></div><div class="qa-label">Firm Reports</div><div class="qa-desc">Risk intelligence</div></div>
+            <div class="qa-item" onclick="navigate('history')"><div class="qa-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg></div><div class="qa-label">History</div><div class="qa-desc">Past documents</div></div>
+            <div class="qa-item" onclick="navigate('team')"><div class="qa-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="5" r="2.5"/><path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5"/><circle cx="12" cy="5" r="2"/><path d="M12 10c1.66 0 3 1.34 3 3"/></svg></div><div class="qa-label">Team</div><div class="qa-desc">Manage members</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dash-row">
+        <div class="card card-pad">
+          <div class="section-title">Weekly Activity<span class="section-title-sub" id="trend-week-label">Last 8 weeks</span></div>
+          <div class="trend-wrap" id="dash-trend-chart"></div>
+        </div>
+        <div class="card card-pad">
+          <div class="section-title">Risk by Contract Type</div>
+          <div id="dash-risk-dist"></div>
+        </div>
+      </div>
+      <div class="dash-row">
+        <div class="card card-pad">
+          <div class="section-title">Pending Review<span class="section-title-sub" id="pending-count-label"></span></div>
+          <div id="dash-pending"></div>
+        </div>
+        <div class="card card-pad">
+          <div class="section-title">Finding Severity Breakdown</div>
+          <div id="dash-severity-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYSE -->
+    <div class="view" id="view-analyze">
+      <div class="view-header"><div><div class="view-title">Analyse Document</div><div class="view-sub">Upload a legal document for AI-powered risk analysis under England &amp; Wales law</div></div></div>
+      <div class="card card-pad">
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <div class="drop-icon"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M22 4H10a2 2 0 00-2 2v28a2 2 0 002 2h20a2 2 0 002-2V14L22 4z"/><path d="M22 4v10h10M20 24v-8M16 20l4-4 4 4"/></svg></div>
+          <div class="drop-title">Drop your legal document here</div>
+          <div class="drop-sub">or click to browse from your computer</div>
+          <div class="drop-formats"><span class="drop-format">.pdf</span><span class="drop-format">.docx</span><span class="drop-format">.doc</span><span class="drop-format">.txt</span><span class="drop-format">.rtf</span></div>
+        </div>
+        <input type="file" id="file-input" accept=".pdf,.docx,.doc,.txt,.rtf" onchange="handleFileSelect(this)">
+        <div class="file-selected" id="file-selected">
+          <div class="fs-row">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color:var(--low);flex-shrink:0"><polyline points="3,10 7,14 17,6"/></svg>
+            <div><div class="fs-name" id="fs-name">document.pdf</div><div class="fs-meta" id="fs-meta">PDF &bull; 2.4 MB</div></div>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="clearFile()">Remove</button>
+          </div>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="section-title" style="margin-bottom:20px">Analysis Configuration</div>
+        <div class="analyse-options">
+          <div><div class="opt-label">Contract Category</div><div class="cat-pills" id="cat-pills"></div></div>
+          <div>
+            <div class="opt-label">Jurisdiction</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(26,125,74,0.06);border:1px solid rgba(26,125,74,0.15)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color:var(--low);flex-shrink:0"><circle cx="8" cy="8" r="6"/><polyline points="3,8 6,11 13,5"/></svg>
+              <div><div style="font-size:13px;font-weight:600;color:var(--t1)">England &amp; Wales</div><div style="font-size:11px;color:var(--t3)">UK GDPR, UCTA 1977, Companies Act 2006</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="analysis-progress">
+        <div class="card card-pad">
+          <div class="section-title" style="margin-bottom:20px">Analysing Document...</div>
+          <div class="ap-steps" id="ap-steps"></div>
+        </div>
+      </div>
+      <div class="analyse-actions">
+        <button class="btn btn-dark" onclick="startAnalysis()" id="btn-analyse" disabled><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7l4 4 6-6"/></svg>Run Analysis</button>
+        <button class="btn btn-outline" onclick="clearFile()">Clear</button>
+        <span style="font-size:12px;color:var(--t3);margin-left:auto">Keyboard: <span class="kbd-hint">Ctrl+Enter</span> to run</span>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="view" id="view-results">
+      <div class="card">
+        <div class="results-header card-pad" style="padding-bottom:16px">
+          <div>
+            <div class="results-doc-name" id="res-doc-name">Document Name</div>
+            <div class="results-meta" id="res-doc-meta"><span id="res-cat-pill"></span><span class="results-meta-sep">|</span><span id="res-date"></span><span class="results-meta-sep">|</span><span>England &amp; Wales</span></div>
+            <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" onclick="exportReport()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 1v8M4 6.5l2.5 2.5 2.5-2.5M1 10v1.5a1 1 0 001 1h9a1 1 0 001-1V10"/></svg>Export Report</button>
+              <button class="btn btn-outline btn-sm" onclick="navigate('analyze')"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1H3a1 1 0 00-1 1v9a1 1 0 001 1h7a1 1 0 001-1V5L7 1z"/><path d="M7 1v4h4"/></svg>New Analysis</button>
+            </div>
+          </div>
+          <div class="results-gauge-wrap"><div class="results-gauge-label">Risk Score</div><div class="gauge-wrap" id="res-gauge-wrap"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(0,0,0,0.06);border-bottom:1px solid rgba(0,0,0,0.06)" id="res-summary-strip"></div>
+        <div class="findings-toolbar">
+          <select id="findings-filter-sev" onchange="filterFindings()"><option value="">All Severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+          <select id="findings-filter-status" onchange="filterFindings()"><option value="">All Status</option><option value="pending">Pending</option><option value="accepted">Fix Applied</option><option value="dismissed">Dismissed</option></select>
+          <button class="btn btn-outline btn-sm" onclick="applyAllFixes()"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg>Apply All Fixes</button>
+          <span class="findings-count" id="findings-count"></span>
+        </div>
+        <div id="findings-list"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="view" id="view-history">
+      <div class="view-header"><div><div class="view-title">Analysis History</div><div class="view-sub">All documents analysed for your firm</div></div></div>
+      <div class="card">
+        <div style="padding:16px;border-bottom:1px solid rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:12px">
+          <div class="cat-tabs" id="hist-cat-tabs"></div>
+          <div class="filter-bar">
+            <span class="filter-label">Filter:</span>
+            <select id="hist-risk-filter" onchange="buildHistory()"><option value="">All Risk Levels</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="clear">Clear</option></select>
+            <select id="hist-sort" onchange="buildHistory()"><option value="date-desc">Newest First</option><option value="date-asc">Oldest First</option><option value="risk-desc">Highest Risk</option><option value="risk-asc">Lowest Risk</option></select>
+            <input type="text" id="hist-search" placeholder="Search documents..." oninput="buildHistory()">
+          </div>
+        </div>
+        <div id="hist-table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="view" id="view-reports">
+      <div class="view-header">
+        <div><div class="view-title">Risk Intelligence Reports</div><div class="view-sub">Firm-wide legal risk analysis &mdash; England &amp; Wales</div></div>
+        <div class="view-actions"><button class="btn btn-outline" onclick="exportReport()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v8M4 6.5l3 2.5 3-2.5M1 11v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>Export PDF</button></div>
+      </div>
+      <div class="stats-grid" id="report-stats"></div>
+      <div class="report-grid">
+        <div class="card card-pad"><div class="section-title">Analyses by Contract Type</div><div class="mini-bar-chart" id="report-by-cat"></div></div>
+        <div class="card card-pad"><div class="section-title">Risk Level Distribution</div><div class="mini-bar-chart" id="report-by-risk"></div></div>
+        <div class="card card-pad"><div class="section-title">Finding Severity Breakdown</div><div class="donut-wrap" id="report-donut"></div></div>
+        <div class="card card-pad"><div class="section-title">Fix Acceptance Rate</div><div id="report-fix-rate"></div></div>
+        <div class="card card-pad" style="grid-column:span 2"><div class="section-title">Top Risk Clauses Identified</div><div id="report-top-clauses"></div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="view-header"><div><div class="view-title">Settings</div><div class="view-sub">Manage your account and firm preferences</div></div></div>
+      <div class="settings-grid">
+        <div>
+          <div class="settings-nav" id="settings-nav">
+            <div class="settings-nav-item active" onclick="switchSettingsPane('profile')">Profile</div>
+            <div class="settings-nav-item" onclick="switchSettingsPane('security')">Security</div>
+            <div class="settings-nav-item" onclick="switchSettingsPane('plan')">Plan &amp; Usage</div>
+            <div class="settings-nav-item" onclick="switchSettingsPane('preferences')">Preferences</div>
+            <div class="settings-nav-item" onclick="switchSettingsPane('appearance')">Appearance</div>
+            <div class="settings-nav-item" onclick="switchSettingsPane('policies')">Legal &amp; Policies</div>
+          </div>
+        </div>
+        <div>
+          <div class="settings-pane active card card-pad" id="spane-profile">
+            <div class="section-title" style="margin-bottom:20px">Profile Information</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="sp-name" type="text"></div>
+              <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="sp-email" type="email" readonly style="opacity:0.6"><div class="form-helper">Email cannot be changed once set</div></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Organisation / Firm</label><input class="form-input" id="sp-org" type="text"></div>
+              <div class="form-group"><label class="form-label">Role</label><input class="form-input" id="sp-role-disp" type="text" readonly style="opacity:0.6"></div>
+            </div>
+            <button class="btn btn-dark btn-sm" onclick="saveProfile()">Save Changes</button>
+          </div>
+          <div class="settings-pane card card-pad" id="spane-security">
+            <div class="section-title" style="margin-bottom:20px">Security</div>
+            <div class="form-group"><label class="form-label">Current Password</label><input class="form-input" id="sp-cur-pass" type="password" placeholder="Enter current password"></div>
+            <div class="form-group"><label class="form-label">New Password</label><input class="form-input" id="sp-new-pass" type="password" placeholder="Min. 8 characters"></div>
+            <div class="form-group"><label class="form-label">Confirm New Password</label><input class="form-input" id="sp-conf-pass" type="password" placeholder="Repeat new password"></div>
+            <button class="btn btn-dark btn-sm" onclick="changePassword()">Update Password</button>
+          </div>
+          <div class="settings-pane card card-pad" id="spane-plan">
+            <div class="section-title" style="margin-bottom:20px">Plan &amp; Usage</div>
+            <div id="plan-current-info" style="margin-bottom:24px"></div>
+            <div class="section-title">Current Usage</div>
+            <div id="plan-usage-detail"></div>
+            <div style="margin-top:20px"><button class="btn btn-outline btn-sm" onclick="navigate('pricing')">View All Plans &rarr;</button></div>
+          </div>
+          <div class="settings-pane card card-pad" id="spane-preferences">
+            <div class="section-title" style="margin-bottom:20px">Preferences</div>
+            <div class="form-group">
+              <label class="form-label">Default Contract Category</label>
+              <select class="form-input" id="sp-default-cat">
+                <option value="">No preference</option>
+                <option value="nda">Non-Disclosure Agreement</option>
+                <option value="employment">Employment Contract</option>
+                <option value="ma">M&amp;A / Share Purchase</option>
+                <option value="lease">Commercial Lease</option>
+                <option value="service">Service Agreement</option>
+                <option value="shareholder">Shareholder Agreement</option>
+                <option value="finance">Finance Agreement</option>
+                <option value="healthcare">Healthcare Contract</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notifications</label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)"><input type="checkbox" id="sp-notif" checked> Email notifications on analysis complete</label>
+            </div>
+            <button class="btn btn-dark btn-sm" onclick="savePreferences()">Save Preferences</button>
+          </div>
+          <div class="settings-pane card card-pad" id="spane-appearance">
+            <div class="section-title" style="margin-bottom:20px">Appearance</div>
+            <div class="form-group">
+              <label class="form-label">Accent Colour</label>
+              <div class="form-helper" style="margin-bottom:10px">Controls the active state and highlight colour throughout the interface</div>
+              <div class="accent-swatches" id="accent-swatches">
+                <div class="accent-swatch active" data-accent="slate" style="background:#868B8E" onclick="setAccent('slate')" title="Slate"></div>
+                <div class="accent-swatch" data-accent="navy" style="background:#1E3A6E" onclick="setAccent('navy')" title="Navy"></div>
+                <div class="accent-swatch" data-accent="forest" style="background:#1A6B3C" onclick="setAccent('forest')" title="Forest"></div>
+                <div class="accent-swatch" data-accent="rose" style="background:#9B2335" onclick="setAccent('rose')" title="Rose"></div>
+                <div class="accent-swatch" data-accent="amber" style="background:#7D5A00" onclick="setAccent('amber')" title="Amber"></div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:24px">
+              <label class="form-label">Sidebar &amp; Layout</label>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Compact sidebar</div><div class="toggle-sub">Collapse sidebar to icon-only mode</div></div>
+                <button class="toggle-switch" id="toggle-compact" onclick="toggleCompact()"></button>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Show usage meter</div><div class="toggle-sub">Weekly analysis counter in sidebar</div></div>
+                <button class="toggle-switch on" id="toggle-usage" onclick="toggleWidget('usage')"></button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:8px">
+              <label class="form-label">Dashboard Widgets</label>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Quick Actions panel</div><div class="toggle-sub">Show shortcut tiles on dashboard</div></div>
+                <button class="toggle-switch on" id="toggle-quickactions" onclick="toggleWidget('quickactions')"></button>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Pending review panel</div><div class="toggle-sub">Show pending documents on dashboard</div></div>
+                <button class="toggle-switch on" id="toggle-pending" onclick="toggleWidget('pending')"></button>
+              </div>
+            </div>
+          </div>
+          <div class="settings-pane card card-pad" id="spane-policies">
+            <div class="section-title" style="margin-bottom:20px">Legal &amp; Policies</div>
+            <div class="policy-tabs">
+              <button class="policy-tab active" onclick="switchPolicyTab('tos')">Terms of Service</button>
+              <button class="policy-tab" onclick="switchPolicyTab('privacy')">Privacy Policy</button>
+              <button class="policy-tab" onclick="switchPolicyTab('cookies')">Cookie Policy</button>
+              <button class="policy-tab" onclick="switchPolicyTab('dpa')">Data Processing</button>
+              <button class="policy-tab" onclick="switchPolicyTab('contact')">Contact</button>
+            </div>
+            <div class="policy-pane active" id="ppane-tos">
+              <div class="policy-section"><div class="policy-h">Terms of Service</div><div class="policy-p"><strong>Effective Date:</strong> 1 January 2026 &nbsp;&bull;&nbsp; <strong>Version:</strong> 2.1</div><div class="policy-p">These Terms of Service govern your use of RRRISK ANALYSIS, operated by RRR &amp; Co. Legal Intelligence Ltd ("RRRISK", "we", "us"). By accessing the platform you agree to be bound by these terms.</div></div>
+              <div class="policy-section"><div class="policy-h">1. Service Description</div><div class="policy-p">RRRISK ANALYSIS provides AI-assisted legal document risk analysis for informational purposes only. Output does not constitute legal advice and must be reviewed by a qualified solicitor before reliance.</div></div>
+              <div class="policy-section"><div class="policy-h">2. Acceptable Use</div><ul class="policy-list"><li>You must not use the platform for unlawful purposes or to process documents you are not authorised to handle.</li><li>Automated scraping, reverse engineering, or resale of analysis output is prohibited.</li><li>Enterprise accounts are limited to the contracted number of seats.</li></ul></div>
+              <div class="policy-section"><div class="policy-h">3. Intellectual Property</div><div class="policy-p">All AI models, templates, and UK law databases remain the exclusive property of RRR &amp; Co. Legal Intelligence Ltd. User-uploaded documents remain the property of the uploading party.</div></div>
+              <div class="policy-section"><div class="policy-h">4. Liability Limitation</div><div class="policy-p">To the maximum extent permitted by law, RRRISK's aggregate liability for any claim shall not exceed the fees paid in the preceding 3 months. We exclude liability for indirect or consequential loss.</div></div>
+              <div class="policy-section"><div class="policy-h">5. Governing Law</div><div class="policy-p">These Terms are governed by the laws of England and Wales. Any disputes shall be subject to the exclusive jurisdiction of the courts of England and Wales.</div></div>
+            </div>
+            <div class="policy-pane" id="ppane-privacy">
+              <div class="policy-section"><div class="policy-h">Privacy Policy</div><div class="policy-p"><strong>Effective Date:</strong> 1 January 2026 &nbsp;&bull;&nbsp; RRRISK ANALYSIS is committed to protecting your personal data in accordance with the UK GDPR and the Data Protection Act 2018.</div></div>
+              <div class="policy-section"><div class="policy-h">Data We Collect</div><ul class="policy-list"><li>Account data: name, email address, firm name, role</li><li>Usage data: analysis requests, findings reviewed, fix acceptance rates</li><li>Document metadata: file names, sizes, contract categories (document content is not retained after analysis)</li><li>Technical data: IP address, browser type, session identifiers</li></ul></div>
+              <div class="policy-section"><div class="policy-h">Legal Basis for Processing</div><ul class="policy-list"><li>Contract performance (Article 6(1)(b) UK GDPR) — providing the service you subscribed to</li><li>Legitimate interests (Article 6(1)(f)) — security, fraud prevention, service improvement</li><li>Legal obligation (Article 6(1)(c)) — compliance with applicable law</li></ul></div>
+              <div class="policy-section"><div class="policy-h">Data Retention</div><div class="policy-p">Analysis metadata is retained for 24 months from the date of analysis. Account data is retained for the duration of your subscription plus 6 months. You may request deletion at any time.</div></div>
+              <div class="policy-section"><div class="policy-h">Your Rights</div><div class="policy-p">Under UK GDPR you have the right to access, rectify, erase, restrict, or port your personal data, and to object to processing. Submit requests to privacy@info-rrr.com.</div></div>
+            </div>
+            <div class="policy-pane" id="ppane-cookies">
+              <div class="policy-section"><div class="policy-h">Cookie Policy</div><div class="policy-p">RRRISK ANALYSIS uses browser localStorage and session storage to maintain your login state and preferences. We do not use third-party advertising or tracking cookies.</div></div>
+              <div class="policy-section"><div class="policy-h">Storage We Use</div><ul class="policy-list"><li><strong>rrrisk_session</strong> — stores your authenticated session identifier. Expires when you sign out or after 30 days of inactivity.</li><li><strong>rrrisk_db</strong> — stores your analysis history and preferences locally for performance. No personal data is transmitted to third parties from this store.</li></ul></div>
+              <div class="policy-section"><div class="policy-h">Third-Party Services</div><div class="policy-p">Google Fonts is loaded to render the Syne and Outfit typefaces. This request may expose your IP address to Google. No other third-party services are loaded on this platform.</div></div>
+            </div>
+            <div class="policy-pane" id="ppane-dpa">
+              <div class="policy-section"><div class="policy-h">Data Processing Agreement</div><div class="policy-p">This DPA applies where you use RRRISK ANALYSIS to process personal data on behalf of your firm or clients (i.e., where your firm is the Data Controller and RRRISK acts as Data Processor).</div></div>
+              <div class="policy-section"><div class="policy-h">Our Commitments as Data Processor</div><ul class="policy-list"><li>Process personal data only on your documented instructions</li><li>Ensure all personnel handling data are bound by confidentiality</li><li>Implement appropriate technical and organisational security measures (Article 32 UK GDPR)</li><li>Not engage sub-processors without prior written consent</li><li>Assist you in fulfilling Data Subject rights requests within 72 hours</li><li>Delete or return all personal data upon termination of the agreement</li></ul></div>
+              <div class="policy-section"><div class="policy-h">Security Measures</div><div class="policy-p">Data is encrypted in transit using TLS 1.3. Analysis processing occurs in ISO 27001-certified infrastructure within the UK. No document content leaves UK-based servers. Penetration testing is conducted annually by an independent third party.</div></div>
+              <div class="policy-section"><div class="policy-h">Sub-Processors</div><div class="policy-p">A current list of approved sub-processors is available on request. Enterprise clients must provide written consent before any new sub-processor is engaged. Contact dpa@info-rrr.com for the sub-processor register.</div></div>
+            </div>
+            <div class="policy-pane" id="ppane-contact">
+              <div class="policy-section"><div class="policy-h">Contact &amp; Support</div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+                <div style="padding:16px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">General Enquiries</div><div style="font-size:13px;color:var(--t1);font-weight:500">hello@info-rrr.com</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Mon–Fri, 09:00–18:00 GMT</div></div>
+                <div style="padding:16px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Technical Support</div><div style="font-size:13px;color:var(--t1);font-weight:500">support@info-rrr.com</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Pro &amp; Enterprise: 24/7 response</div></div>
+                <div style="padding:16px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Data &amp; Privacy</div><div style="font-size:13px;color:var(--t1);font-weight:500">privacy@info-rrr.com</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Data subject requests &amp; DPA queries</div></div>
+                <div style="padding:16px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Enterprise Sales</div><div style="font-size:13px;color:var(--t1);font-weight:500">enterprise@info-rrr.com</div><div style="font-size:12px;color:var(--t3);margin-top:4px">Firm licensing &amp; custom deployments</div></div>
+              </div>
+              <div style="padding:16px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">Registered Office</div><div style="font-size:13px;color:var(--t1)">RRR &amp; Co. Legal Intelligence Ltd<br>1 King William Street, London EC4N 7AF<br>Company No. 15284739 &nbsp;&bull;&nbsp; England &amp; Wales</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM -->
+    <div class="view" id="view-team">
+      <div class="view-header">
+        <div><div class="view-title">Team Management</div><div class="view-sub">Manage firm members and access levels</div></div>
+        <div class="view-actions"><button class="btn btn-dark" onclick="toggleInviteForm()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>Invite Member</button></div>
+      </div>
+      <div id="team-seat-info"></div>
+      <div class="card">
+        <div class="invite-form" id="invite-form">
+          <div class="section-title" style="margin-bottom:16px">Invite New Member</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="inv-email" type="email" placeholder="colleague@firm.com"></div>
+            <div class="form-group"><label class="form-label">Role</label><select class="form-input" id="inv-role"><option value="Analyst">Analyst</option><option value="Senior Analyst">Senior Analyst</option><option value="Partner">Partner</option><option value="Administrator">Administrator</option></select></div>
+          </div>
+          <div style="display:flex;gap:8px"><button class="btn btn-dark btn-sm" onclick="sendInvite()">Send Invitation</button><button class="btn btn-outline btn-sm" onclick="toggleInviteForm()">Cancel</button></div>
+        </div>
+        <div id="team-members-list"></div>
+      </div>
+    </div>
+
+    <!-- PRICING -->
+    <div class="view" id="view-pricing">
+      <div class="view-header"><div><div class="view-title">Plans &amp; Pricing</div><div class="view-sub">Transparent, professional pricing for legal teams of every size</div></div></div>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-plan">Individual</div>
+          <div class="pricing-price">&pound;119<span class="pricing-price-sub">/month</span></div>
+          <div class="pricing-desc">For independent legal professionals and in-house counsel who need powerful risk analysis on demand.</div>
+          <div class="pricing-divider"></div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Unlimited document analyses</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>All 8 UK contract categories</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>AI clause redrafting &amp; suggested fixes</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Export reports (PDF &amp; DOCX)</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Full analysis history &amp; dashboard</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Email support (24/7 response)</div>
+          <button class="pricing-cta pricing-cta-outline" onclick="showToast('Contact enterprise@info-rrr.com to subscribe')">Get Started</button>
+          <div class="pricing-note">No lock-in &mdash; cancel anytime. Billed monthly.</div>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Enterprise</div>
+          <div class="pricing-plan">Firm &amp; Enterprise</div>
+          <div class="pricing-price" style="font-size:28px;margin-top:6px">Contact Sales</div>
+          <div class="pricing-price-sub" style="margin-top:4px">Tailored to your firm's needs</div>
+          <div class="pricing-desc">For law firms, chambers, and in-house legal teams who require firm-wide deployment, administration, and SLA guarantees.</div>
+          <div class="pricing-divider"></div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Everything in Individual, plus:</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Multi-user firm accounts with seat management</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Firm-wide analytics &amp; risk dashboards</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Admin controls: add, remove, assign roles</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Dedicated account manager</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Custom integrations &amp; SLA guarantee</div>
+          <div class="pricing-feature"><svg class="pricing-feature-icon" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><polyline points="3,8 6,11 13,5"/></svg>Bespoke UK law category additions</div>
+          <button class="pricing-cta pricing-cta-dark" onclick="showToast('Contact enterprise@info-rrr.com to arrange a demo')">Contact Sales &rarr;</button>
+          <div class="pricing-note">Typically from 5 seats. Volume discounts available.</div>
+        </div>
+      </div>
+      <div class="pricing-enterprise-note">
+        <p>All plans include full England &amp; Wales jurisdiction coverage, UK GDPR compliance, and ISO 27001-certified infrastructure. Document content is never retained after analysis. &mdash; Questions? Reach us at <strong>enterprise@info-rrr.com</strong></p>
+      </div>
+    </div>
+
+    <!-- ADMIN (Firm Overview) -->
+    <div class="view" id="view-admin">
+      <div class="view-header">
+        <div><div class="view-title">Firm Overview</div><div class="view-sub">Enterprise administration &mdash; seat management and firm-wide analytics</div></div>
+        <div class="view-actions"><button class="btn btn-dark" onclick="toggleInviteForm();navigate('team')"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>Add Member</button></div>
+      </div>
+      <div id="admin-firm-header-wrap"></div>
+      <div class="stats-grid" id="admin-stats"></div>
+      <div class="dash-row">
+        <div class="card card-pad">
+          <div class="section-title">Seat Usage</div>
+          <div id="admin-seat-panel"></div>
+        </div>
+        <div class="card card-pad">
+          <div class="section-title">Firm Activity</div>
+          <div id="admin-activity"></div>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="section-title">User Management<span class="section-title-sub">Click Edit to change role or plan</span></div>
+        <div id="admin-user-table-wrap"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────
+const DB_KEY='rrrisk_db',SES_KEY='rrrisk_session',FREE_LIMIT=10;
+
+const CATEGORIES=[
+  {id:'nda',label:'NDA'},{id:'employment',label:'Employment'},
+  {id:'ma',label:'M&A'},{id:'lease',label:'Commercial Lease'},
+  {id:'service',label:'Service Agreement'},{id:'shareholder',label:'Shareholder'},
+  {id:'finance',label:'Finance'},{id:'healthcare',label:'Healthcare'},
+];
+
+// ── UK LAW FINDINGS TEMPLATES ─────────────────────────────
+const UK_FINDINGS={
+  nda:[
+    {id:'nda_1',sev:'critical',clause:'Clause 4.2 — Indefinite Confidentiality',desc:'No time limit on confidentiality creates unenforceable perpetual restraint.',page:'p. 6',original:'"The Receiving Party shall keep all Confidential Information strictly confidential and shall not disclose any such information at any time, without limitation."',fix:'"The Receiving Party\'s obligations of confidentiality shall remain in force for a period of [5] years from the date of this Agreement, or until the Confidential Information enters the public domain through no fault of the Receiving Party, whichever is earlier."',authority:'Faccenda Chicken Ltd v Fowler [1987] Ch 117 — perpetual restraints on trade are prima facie void under English law.'},
+    {id:'nda_2',sev:'high',clause:'Clause 7.1 — Injunctive Relief Entitlement',desc:'Automatic entitlement to injunctive relief without establishing breach may be void.',page:'p. 9',original:'"The Disclosing Party shall be entitled to injunctive or other equitable relief in the event of any breach or threatened breach by the Receiving Party."',fix:'"The Receiving Party acknowledges that breach of this Agreement may cause irreparable harm for which monetary damages may be inadequate. Accordingly, the Disclosing Party shall be entitled to seek injunctive or equitable relief without the need to prove actual damage, subject to satisfying the balance of convenience test."',authority:'American Cyanamid Co v Ethicon Ltd [1975] AC 396 — applicant must satisfy the balance of convenience test.'},
+    {id:'nda_3',sev:'medium',clause:'Clause 2.1 — Undefined Confidential Information',desc:'Overly broad definition of Confidential Information creates scope uncertainty.',page:'p. 3',original:'"Confidential Information means all information of any nature whatsoever disclosed by either party."',fix:'"Confidential Information means information that is: (a) marked as confidential at disclosure; (b) confirmed in writing as confidential within 14 days of oral disclosure; or (c) by its nature, reasonably ought to be treated as confidential. Expressly excludes information that is or becomes publicly available through no fault of the Receiving Party."',authority:'Coco v AN Clark (Engineers) Ltd [1969] RPC 41 — information must have quality of confidence.'},
+  ],
+  employment:[
+    {id:'emp_1',sev:'critical',clause:'Clause 9.3 — Garden Leave Without Full Pay',desc:'Reducing pay during garden leave period violates Employment Rights Act 1996.',page:'p. 14',original:'"During any period of garden leave, the Employer reserves the right to reduce the Employee\'s remuneration to statutory minimum rates."',fix:'"During any period of garden leave pursuant to Clause 9.2, the Employee shall continue to receive their full basic salary and contractual benefits. The Employer shall not reduce the Employee\'s remuneration below their contractual rate during any garden leave period."',authority:'Employment Rights Act 1996 s.87–91; Symbian Ltd v Christensen [2001] IRLR 77.'},
+    {id:'emp_2',sev:'critical',clause:'Clause 12.1 — 24-Month Non-Compete',desc:'24-month post-termination non-compete is likely unenforceable as unreasonable restraint of trade.',page:'p. 18',original:'"The Employee shall not, for a period of 24 months following termination, engage in any business that competes with the Employer anywhere in the United Kingdom."',fix:'"The Employee shall not, for a period of [6] months following termination, whether as employee, director, partner, or consultant, be engaged in any business directly competitive with [specified business area] with which the Employee had material involvement during the 12 months prior to termination, within [specified geographic area]."',authority:'Tillman v Egon Zehnder Ltd [2019] UKSC 32 — restrictive covenants must be no wider than reasonably necessary.'},
+    {id:'emp_3',sev:'high',clause:'Clause 5.4 — TUPE Transfer Clause',desc:'Insufficient provision for employee information and consultation on relevant transfer.',page:'p. 8',original:'"In the event of any transfer of the business, the Employee\'s terms and conditions may be varied."',fix:'"In the event of a relevant transfer within the meaning of TUPE 2006, the Employee\'s existing terms and conditions shall transfer to the new employer. The Employer shall comply with its obligations under TUPE 2006 reg.13, informing and consulting employee representatives not less than 28 days before transfer."',authority:'Transfer of Undertakings (Protection of Employment) Regulations 2006 (SI 2006/246) reg.13.'},
+    {id:'emp_4',sev:'medium',clause:'Clause 3.2 — Holiday Below Statutory Minimum',desc:'Holiday entitlement below the statutory minimum under the Working Time Regulations.',page:'p. 5',original:'"The Employee shall be entitled to 18 days paid annual leave per year in addition to bank holidays."',fix:'"The Employee shall be entitled to [28] days paid annual leave per year inclusive of bank holidays, in accordance with the Working Time Regulations 1998. The holiday year runs from [date] to [date]. Unused holiday may not be carried forward except where the Employee has been unable to take leave due to sickness or statutory leave."',authority:'Working Time Regulations 1998 (SI 1998/1833) reg.13 — minimum entitlement 28 days including bank holidays.'},
+  ],
+  ma:[
+    {id:'ma_1',sev:'critical',clause:'Clause 6.4 — Undefined Material Adverse Change',desc:'Absence of defined MAC clause creates uncertainty in deal protection mechanisms.',page:'p. 21',original:'"Completion is conditional upon there being no material adverse change in the business of the Target prior to Completion."',fix:'"Completion is conditional upon there being no Material Adverse Change, defined as any event that has or would reasonably be expected to have a material adverse effect on the business, assets, financial condition, or results of operations of the Target Group, excluding: (i) general economic or market changes; (ii) industry-wide changes; (iii) consequences of announcing this Agreement; or (iv) any matter fairly disclosed in the Data Room."',authority:'Akorn Inc v Fresenius Kabi AG (Del. Court of Chancery 2018) — English courts follow similar principles of specific, quantifiable harm.'},
+    {id:'ma_2',sev:'critical',clause:'Clause 11.2 — Unlimited Warranty Liability',desc:'Unlimited seller warranty liability without cap creates unbounded financial exposure.',page:'p. 31',original:'"The Seller shall indemnify the Buyer for all losses arising from any breach of the Warranties contained herein without limit."',fix:'"The aggregate liability of the Seller for all Warranty Claims shall not exceed [●]% of the Consideration (Warranty Cap). No Warranty Claim shall be brought unless: (a) the claim exceeds £[●] (de minimis); (b) aggregate claims exceed £[●] (threshold); and (c) the claim is notified within [18] months of Completion."',authority:'Standard M&A practice — caps typically set at 20–100% of consideration depending on deal size.'},
+    {id:'ma_3',sev:'high',clause:'Clause 4.1 — Inadequate Pre-Completion Covenants',desc:'Inadequate negative covenants allowing Target to take material actions pre-Completion.',page:'p. 12',original:'"Between signing and Completion the Target shall continue to conduct its business in the ordinary course."',fix:'"Between signing and Completion, the Seller shall procure that the Target: (a) carries on business in the ordinary course consistent with past practice; and (b) without prior written consent of the Buyer, does not: (i) declare dividends; (ii) dispose of material assets; (iii) incur indebtedness exceeding £[●]; (iv) alter share capital; or (v) enter material contracts outside the ordinary course."',authority:'Standard Lovells/Slaughter and May M&A precedent for SPA negative covenants.'},
+  ],
+  lease:[
+    {id:'lease_1',sev:'critical',clause:'Clause 8.3 — Upward-Only Rent Review',desc:'Upward-only rent review without open market comparison mechanism is one-sided.',page:'p. 16',original:'"The rent shall be reviewed on each review date and shall not be less than the rent payable immediately before the review date."',fix:'"The rent shall be reviewed on each Review Date to the Open Market Rent, meaning the best annual rent at which the Premises might reasonably be let at the Review Date, assuming vacant possession and a willing landlord and tenant. If the Open Market Rent is less than the passing rent, the passing rent shall remain unchanged. If no agreement is reached within 3 months, either party may refer to an Independent Expert."',authority:'RICS Code of Practice on Commercial Leases in England and Wales 2020; Law of Property Act 1954.'},
+    {id:'lease_2',sev:'high',clause:'Clause 12.1 — Absolute Prohibition on Alienation',desc:'Absolute prohibition on assignment and subletting is contrary to LTCA 1927.',page:'p. 22',original:'"The Tenant shall not assign, underlet, charge or part with possession of the Premises or any part thereof."',fix:'"The Tenant shall not assign, underlet, or part with possession without the prior written consent of the Landlord, such consent not to be unreasonably withheld or delayed. The Landlord may withhold consent where: (a) the proposed assignee\'s covenant strength is materially weaker than the Tenant; or (b) the proposed use falls outside the Permitted Use. Refusal shall be given in writing with reasons within 28 days of application."',authority:'Landlord and Tenant Act 1927 s.19(1); Landlord and Tenant Act 1988 s.1.'},
+  ],
+  service:[
+    {id:'svc_1',sev:'critical',clause:'Clause 14.3 — Unlimited Liability',desc:'No cap on service provider liability creates unlimited financial exposure.',page:'p. 28',original:'"Each Party shall be liable to the other for all losses, costs, damages, and expenses arising from breach of this Agreement, howsoever caused."',fix:'"The aggregate liability of each Party shall not exceed the greater of: (a) total Charges paid in the 12 months preceding the event; or (b) £[INSERT CAP]. Neither Party shall be liable for indirect, consequential, or special loss. Nothing herein limits liability for: (i) death or personal injury caused by negligence; (ii) fraud; or (iii) any liability that cannot be excluded by law."',authority:'UCTA 1977 s.2 and the reasonableness test under s.11 and Sch.2; Photo Production Ltd v Securicor [1980] AC 827.'},
+    {id:'svc_2',sev:'high',clause:'Clause 6.2 — SLA Without Remedies',desc:'SLA commitments with no contractual remedy create unenforceable performance obligations.',page:'p. 11',original:'"The Service Provider shall use reasonable endeavours to achieve 99.9% uptime for the Services."',fix:'"The Service Provider shall achieve 99.9% Service Availability per calendar month. In the event of failure: below 99.5%: 10% service credit; below 99.0%: 20% service credit; below 95.0%: 50% service credit or right to terminate. Service credits are the Client\'s sole remedy for SLA failures unless caused by gross negligence or wilful default."',authority:'Transocean Drilling UK Ltd v Providence Resources plc [2016] EWCA Civ 372 — reasonable endeavours does not guarantee outcome.'},
+    {id:'svc_3',sev:'medium',clause:'Clause 9.1 — Ambiguous IP Ownership',desc:'Ambiguous intellectual property ownership may not transfer work product to client.',page:'p. 16',original:'"All intellectual property created under this Agreement shall be owned by the Service Provider."',fix:'"All IP rights in deliverables created specifically for the Client (Bespoke Works) shall, upon creation and subject to payment of all Charges, vest in and be owned by the Client. The Service Provider retains Pre-Existing IP and grants the Client a non-exclusive, royalty-free, perpetual licence to use Pre-Existing IP embedded in Bespoke Works solely to the extent necessary."',authority:'Copyright, Designs and Patents Act 1988 s.11 — specific assignment needed for contractor-created works.'},
+  ],
+  shareholder:[
+    {id:'sh_1',sev:'critical',clause:'Clause 7.4 — No Deadlock Mechanism',desc:'50/50 shareholding with no deadlock resolution creates governance paralysis risk.',page:'p. 19',original:'"All decisions at board level shall be made by simple majority vote."',fix:'"In the event of a Deadlock (a resolution failing after two consecutive Board meetings), either Shareholder may serve a Deadlock Notice. The parties shall attempt resolution within 20 Business Days. Failing resolution, either party may trigger the Russian Roulette mechanism whereby they offer to buy the other\'s shares at a specified price, and the other may elect to sell at that price or purchase the offering party\'s shares at the same price per share."',authority:'Re Coroin Ltd [2012] EWHC 2343 — Russian Roulette mechanism upheld under English law.'},
+    {id:'sh_2',sev:'high',clause:'Clause 3.1 — Deficient Pre-Emption Rights',desc:'Pre-emption rights clause does not comply with Companies Act 2006 requirements.',page:'p. 7',original:'"Any shareholder wishing to transfer shares must first offer them to existing shareholders."',fix:'"No Shareholder (Transferor) shall transfer any Share unless: (a) it has first offered such shares by Transfer Notice to all other Shareholders pro rata to their existing holdings at auditor-certified fair market value; (b) the Offerees have 20 Business Days to accept; (c) if not all shares are accepted, the Transferor may transfer remaining shares to a third party at no less than the offered price within 60 days of Transfer Notice expiry."',authority:'Companies Act 2006 s.561–577; model articles Article 26.'},
+  ],
+  finance:[
+    {id:'fin_1',sev:'critical',clause:'Clause 18.2 — Overbroad Cross-Default',desc:'Overly broad cross-default clause may trigger unintended acceleration across the facility.',page:'p. 34',original:'"Any default under any other financial agreement to which the Borrower is party shall constitute an Event of Default under this Agreement."',fix:'"An Event of Default shall occur if: (a) the Borrower fails to pay any sum due under any other Financial Indebtedness in excess of £[●] when due (subject to applicable grace period); or (b) any such Financial Indebtedness is declared due and payable prior to its specified maturity as a result of a default. Any waiver or cure of default under such other agreement shall discharge this cross-default trigger."',authority:'LMA standard form facility agreement cross-default wording 2024; Concord Trust v Law Debenture Trust Corp [2005] UKHL 27.'},
+  ],
+  healthcare:[
+    {id:'hc_1',sev:'critical',clause:'Clause 5.1 — Data Processing Without DPIA',desc:'Processing of special category health data without adequate DPIA provision.',page:'p. 9',original:'"The Processor shall process health data on behalf of the Controller as directed."',fix:'"The Processor shall process Special Category Data only in accordance with: (a) the Controller\'s documented instructions in Schedule [●]; (b) a completed Data Protection Impact Assessment pursuant to UK GDPR Art.35; (c) the lawful basis specified in Schedule [●], including explicit consent or Art.9(2)(h); and (d) safeguards required under UK GDPR Art.9(3). The Processor shall immediately notify the Controller of any instruction believed to infringe UK GDPR or the Data Protection Act 2018."',authority:'UK GDPR Art.28, Art.35; Data Protection Act 2018 Sch.1 Part 1; ICO Healthcare Sector Guidance 2023.'},
+  ],
+};
+
+// ── SEEDED DATA ────────────────────────────────────────────
+function buildFindings(cat){return (UK_FINDINGS[cat]||[]).map(f=>({...f,status:'pending'}))}
+
+const SEEDED_RRR=[
+  {id:'a001',name:'Davies Employment Agreement',category:'employment',date:'2026-05-19',status:'complete',riskScore:82,riskLevel:'critical',findings:buildFindings('employment'),acceptedFixes:2,org:'RRR & Co.'},
+  {id:'a002',name:'Thornton Capital NDA',category:'nda',date:'2026-05-18',status:'complete',riskScore:65,riskLevel:'high',findings:buildFindings('nda'),acceptedFixes:1,org:'RRR & Co.'},
+  {id:'a003',name:'Pemberton & Associates SHA',category:'shareholder',date:'2026-05-17',status:'complete',riskScore:78,riskLevel:'high',findings:buildFindings('shareholder'),acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a004',name:'68 King Street Commercial Lease',category:'lease',date:'2026-05-15',status:'complete',riskScore:71,riskLevel:'high',findings:buildFindings('lease'),acceptedFixes:1,org:'RRR & Co.'},
+  {id:'a005',name:'Hartley Group SPA',category:'ma',date:'2026-05-13',status:'complete',riskScore:88,riskLevel:'critical',findings:buildFindings('ma'),acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a006',name:'Meridian IT Services Agreement',category:'service',date:'2026-05-11',status:'complete',riskScore:59,riskLevel:'high',findings:buildFindings('service'),acceptedFixes:2,org:'RRR & Co.'},
+  {id:'a007',name:'Ashford Healthcare Data Contract',category:'healthcare',date:'2026-05-09',status:'complete',riskScore:91,riskLevel:'critical',findings:buildFindings('healthcare'),acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a008',name:'Brixton Finance Facility Agreement',category:'finance',date:'2026-05-07',status:'complete',riskScore:74,riskLevel:'high',findings:buildFindings('finance'),acceptedFixes:1,org:'RRR & Co.'},
+  {id:'a009',name:'Weldon Associates NDA',category:'nda',date:'2026-05-05',status:'complete',riskScore:22,riskLevel:'low',findings:buildFindings('nda').slice(2),acceptedFixes:1,org:'RRR & Co.'},
+  {id:'a010',name:'Maxwell Partners Employment Contract',category:'employment',date:'2026-05-03',status:'complete',riskScore:47,riskLevel:'medium',findings:buildFindings('employment').slice(2),acceptedFixes:1,org:'RRR & Co.'},
+  {id:'a011',name:'Cavendish Service Level Agreement',category:'service',date:'2026-04-28',status:'complete',riskScore:35,riskLevel:'medium',findings:buildFindings('service').slice(1),acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a012',name:'Kensington Property Lease',category:'lease',date:'2026-04-22',status:'complete',riskScore:63,riskLevel:'high',findings:buildFindings('lease'),acceptedFixes:2,org:'RRR & Co.'},
+  {id:'a013',name:'Aldgate Capital SHA',category:'shareholder',date:'2026-04-18',status:'complete',riskScore:55,riskLevel:'medium',findings:buildFindings('shareholder').slice(1),acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a014',name:'Langham M&A Due Diligence Review',category:'ma',date:'2026-04-12',status:'pending',riskScore:0,riskLevel:'pending',findings:[],acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a015',name:'St James Solicitors NDA',category:'nda',date:'2026-04-08',status:'complete',riskScore:0,riskLevel:'clear',findings:[],acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a016',name:'Bloomsbury Finance Agreement',category:'finance',date:'2026-04-02',status:'complete',riskScore:68,riskLevel:'high',findings:buildFindings('finance'),acceptedFixes:1,org:'RRR & Co.'},
+  {id:'a017',name:'Regent Healthcare MSA',category:'healthcare',date:'2026-03-28',status:'complete',riskScore:80,riskLevel:'critical',findings:buildFindings('healthcare'),acceptedFixes:0,org:'RRR & Co.'},
+  {id:'a018',name:'Camden Employment Bundle',category:'employment',date:'2026-03-21',status:'complete',riskScore:43,riskLevel:'medium',findings:buildFindings('employment').slice(2),acceptedFixes:1,org:'RRR & Co.'},
+];
+
+const SEEDED_PEMBERTON=[
+  {id:'pb001',name:'Whitfield Group SPA',category:'ma',date:'2026-05-20',status:'complete',riskScore:85,riskLevel:'critical',findings:buildFindings('ma'),acceptedFixes:1,org:'Pemberton Chambers'},
+  {id:'pb002',name:'Holbrook Data Processing Agreement',category:'healthcare',date:'2026-05-18',status:'complete',riskScore:72,riskLevel:'high',findings:buildFindings('healthcare'),acceptedFixes:2,org:'Pemberton Chambers'},
+  {id:'pb003',name:'Crane & Partners Employment Bundle',category:'employment',date:'2026-05-16',status:'complete',riskScore:79,riskLevel:'high',findings:buildFindings('employment'),acceptedFixes:1,org:'Pemberton Chambers'},
+  {id:'pb004',name:'Greystone Capital NDA',category:'nda',date:'2026-05-14',status:'complete',riskScore:45,riskLevel:'medium',findings:buildFindings('nda').slice(1),acceptedFixes:0,org:'Pemberton Chambers'},
+  {id:'pb005',name:'Elstree Property Commercial Lease',category:'lease',date:'2026-05-12',status:'complete',riskScore:67,riskLevel:'high',findings:buildFindings('lease'),acceptedFixes:3,org:'Pemberton Chambers'},
+  {id:'pb006',name:'Blackwell Finance Facility',category:'finance',date:'2026-05-09',status:'complete',riskScore:92,riskLevel:'critical',findings:buildFindings('finance'),acceptedFixes:0,org:'Pemberton Chambers'},
+  {id:'pb007',name:'Thornley Service Agreement',category:'service',date:'2026-05-06',status:'complete',riskScore:33,riskLevel:'medium',findings:buildFindings('service').slice(2),acceptedFixes:1,org:'Pemberton Chambers'},
+  {id:'pb008',name:'Montague SHA',category:'shareholder',date:'2026-05-03',status:'complete',riskScore:70,riskLevel:'high',findings:buildFindings('shareholder'),acceptedFixes:2,org:'Pemberton Chambers'},
+  {id:'pb009',name:'Wentworth Healthcare MSA',category:'healthcare',date:'2026-04-28',status:'complete',riskScore:88,riskLevel:'critical',findings:buildFindings('healthcare'),acceptedFixes:0,org:'Pemberton Chambers'},
+  {id:'pb010',name:'Aldermoor M&A Review',category:'ma',date:'2026-04-22',status:'pending',riskScore:0,riskLevel:'pending',findings:[],acceptedFixes:0,org:'Pemberton Chambers'},
+];
+
+const SEEDED_LEGALEDGE=[
+  {id:'le001',name:'Fairfax Tech NDA',category:'nda',date:'2026-05-19',status:'complete',riskScore:30,riskLevel:'medium',findings:buildFindings('nda').slice(2),acceptedFixes:1,org:'LegalEdge Consulting'},
+  {id:'le002',name:'Burgoyne Group Employment Contract',category:'employment',date:'2026-05-16',status:'complete',riskScore:64,riskLevel:'high',findings:buildFindings('employment').slice(1),acceptedFixes:1,org:'LegalEdge Consulting'},
+  {id:'le003',name:'Canford Capital SPA',category:'ma',date:'2026-05-13',status:'complete',riskScore:81,riskLevel:'critical',findings:buildFindings('ma'),acceptedFixes:0,org:'LegalEdge Consulting'},
+  {id:'le004',name:'Northgate Service Agreement',category:'service',date:'2026-05-09',status:'complete',riskScore:52,riskLevel:'medium',findings:buildFindings('service').slice(1),acceptedFixes:2,org:'LegalEdge Consulting'},
+  {id:'le005',name:'Ashworth Commercial Lease',category:'lease',date:'2026-05-04',status:'complete',riskScore:19,riskLevel:'low',findings:buildFindings('lease').slice(1),acceptedFixes:1,org:'LegalEdge Consulting'},
+  {id:'le006',name:'Harrington Finance Agreement',category:'finance',date:'2026-04-29',status:'complete',riskScore:76,riskLevel:'high',findings:buildFindings('finance'),acceptedFixes:1,org:'LegalEdge Consulting'},
+];
+
+// ── DB ─────────────────────────────────────────────────────
+function initDB(){
+  if(!localStorage.getItem(DB_KEY)){
+    const ws=getWeekStart();
+    const db={users:[
+      {id:'u_ronav',name:'Ronav Kumar',email:'ronav@info-rrr.com',password:'rrrisk2026',role:'Administrator',org:'RRR & Co.',avatar:'RK',plan:'pro',weeklyCount:3,weekStart:ws,acceptedFixes:8,analyses:JSON.parse(JSON.stringify(SEEDED_RRR)),preferences:{}},
+      {id:'u_demo',name:'Alex Pemberton',email:'demo@rrrisk.com',password:'demo1234',role:'Analyst',org:'RRR & Co.',avatar:'AP',plan:'free',weeklyCount:0,weekStart:ws,acceptedFixes:0,analyses:[],preferences:{}},
+      {id:'u_vpc',name:'Victoria Hargreaves',email:'admin@pembtonchambers.co.uk',password:'Pemberton2026',role:'Administrator',org:'Pemberton Chambers',avatar:'VH',plan:'enterprise',weeklyCount:7,weekStart:ws,acceptedFixes:14,analyses:JSON.parse(JSON.stringify(SEEDED_PEMBERTON)),preferences:{}},
+      {id:'u_pc2',name:'Sophie Hendricks',email:'s.hendricks@pembtonchambers.co.uk',password:'',role:'Senior Analyst',org:'Pemberton Chambers',avatar:'SH',plan:'pro',weeklyCount:2,weekStart:ws,acceptedFixes:3,analyses:[],preferences:{}},
+      {id:'u_pc3',name:'Marcus Okafor',email:'m.okafor@pembtonchambers.co.uk',password:'',role:'Partner',org:'Pemberton Chambers',avatar:'MO',plan:'pro',weeklyCount:4,weekStart:ws,acceptedFixes:6,analyses:[],preferences:{}},
+      {id:'u_jc',name:'James Cavendish',email:'premium@legaledge.co.uk',password:'LegalEdge2026',role:'Senior Analyst',org:'LegalEdge Consulting',avatar:'JC',plan:'pro',weeklyCount:5,weekStart:ws,acceptedFixes:3,analyses:JSON.parse(JSON.stringify(SEEDED_LEGALEDGE)),preferences:{}},
+    ]};
+    localStorage.setItem(DB_KEY,JSON.stringify(db));
+  }
+}
+function getDB(){return JSON.parse(localStorage.getItem(DB_KEY))}
+function saveDB(db){localStorage.setItem(DB_KEY,JSON.stringify(db))}
+function getWeekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d.getTime()}
+function resetWeeklyIfNeeded(user){if(user.weekStart!==getWeekStart()){user.weeklyCount=0;user.weekStart=getWeekStart()}}
+
+// ── SESSION ────────────────────────────────────────────────
+function getSession(){return JSON.parse(localStorage.getItem(SES_KEY))}
+function saveSession(uid){localStorage.setItem(SES_KEY,JSON.stringify({uid}))}
+function clearSession(){localStorage.removeItem(SES_KEY)}
+function getCurrentUser(){const ses=getSession();if(!ses)return null;return getDB().users.find(u=>u.id===ses.uid)||null}
+function saveCurrentUser(user){const db=getDB();const idx=db.users.findIndex(u=>u.id===user.id);if(idx!==-1){db.users[idx]=user;saveDB(db)}}
+
+// ── STATE ──────────────────────────────────────────────────
+let currentView=null,selectedCategory='nda',selectedFile=null,
+    currentAnalysis=null,histCategoryFilter='all',
+    pendingSignup=null,verifyCode=null,navBusy=false;
+
+// ── PORTAL ─────────────────────────────────────────────────
+function switchPortalTab(tab){
+  document.querySelectorAll('.portal-tab').forEach((t,i)=>{t.classList.toggle('active',['login','signup','verify'][i]===tab)});
+  document.querySelectorAll('.portal-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+tab).classList.add('active');
+}
+
+function handleLogin(){
+  const email=document.getElementById('l-email').value.trim().toLowerCase();
+  const pass=document.getElementById('l-pass').value;
+  document.getElementById('l-error').classList.remove('show');
+  const user=getDB().users.find(u=>u.email.toLowerCase()===email&&u.password===pass);
+  if(!user){document.getElementById('l-error').classList.add('show');return}
+  saveSession(user.id);launchApp(user);
+}
+
+function handleSignup(){
+  const name=document.getElementById('s-name').value.trim();
+  const email=document.getElementById('s-email').value.trim().toLowerCase();
+  const org=document.getElementById('s-org').value.trim();
+  const pass=document.getElementById('s-pass').value;
+  const errEl=document.getElementById('s-error');
+  errEl.classList.remove('show');
+  if(!name||!email||!org||!pass||pass.length<8){errEl.textContent=pass.length<8?'Password must be at least 8 characters.':'Please fill in all fields.';errEl.classList.add('show');return}
+  if(getDB().users.find(u=>u.email.toLowerCase()===email)){errEl.textContent='An account with this email already exists.';errEl.classList.add('show');return}
+  verifyCode=String(Math.floor(100000+Math.random()*900000));
+  pendingSignup={name,email,org,pass};
+  console.log('%c RRRISK Verification Code: '+verifyCode,'background:#0D1014;color:#9BA0A3;font-size:18px;padding:8px 16px;border-radius:8px');
+  switchPortalTab('verify');
+}
+
+function otpInput(idx){
+  const cell=document.getElementById('otp-'+idx);
+  cell.value=cell.value.replace(/\D/,'');
+  if(cell.value&&idx<5)document.getElementById('otp-'+(idx+1)).focus();
+  if(!cell.value&&idx>0)document.getElementById('otp-'+(idx-1)).focus();
+}
+function getEnteredCode(){let c='';for(let i=0;i<6;i++)c+=document.getElementById('otp-'+i).value;return c}
+
+function handleVerify(){
+  const entered=getEnteredCode();
+  const errEl=document.getElementById('v-error');
+  errEl.classList.remove('show');
+  if(entered.length<6){errEl.textContent='Please enter the full 6-digit code.';errEl.classList.add('show');return}
+  if(entered!==verifyCode){errEl.classList.add('show');return}
+  const db=getDB();
+  const uid='u_'+Date.now();
+  const initials=pendingSignup.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const newUser={id:uid,name:pendingSignup.name,email:pendingSignup.email,password:pendingSignup.pass,role:'Analyst',org:pendingSignup.org,avatar:initials,plan:'free',weeklyCount:0,weekStart:getWeekStart(),acceptedFixes:0,analyses:[],preferences:{}};
+  db.users.push(newUser);saveDB(db);saveSession(uid);showSuccessModal(newUser);
+}
+
+function resendCode(){
+  verifyCode=String(Math.floor(100000+Math.random()*900000));
+  console.log('%c RRRISK New Code: '+verifyCode,'background:#0D1014;color:#9BA0A3;font-size:18px;padding:8px 16px');
+  showToast('New verification code sent — check console');
+}
+
+function showSuccessModal(user){
+  document.getElementById('success-modal').classList.add('show');
+  document.getElementById('portal').classList.add('hidden');
+  setTimeout(()=>{document.getElementById('sm-bar').style.width='100%'},100);
+  setTimeout(()=>{document.getElementById('success-modal').classList.remove('show');launchApp(user)},2400);
+}
+
+// ── APP LAUNCH ─────────────────────────────────────────────
+function launchApp(user){
+  document.getElementById('portal').classList.add('hidden');
+  document.getElementById('success-modal').classList.remove('show');
+  document.getElementById('app').classList.add('visible');
+  resetWeeklyIfNeeded(user);saveCurrentUser(user);
+  applyPreferences(user);
+  populateSidebar(user);navigate('dashboard');
+}
+
+function applyPreferences(user){
+  const p=user.preferences||{};
+  document.body.classList.toggle('sb-compact',!!p.compactSidebar);
+  document.documentElement.setAttribute('data-accent',p.accent||'slate');
+  document.querySelectorAll('.accent-swatch').forEach(s=>s.classList.toggle('active',s.dataset.accent===(p.accent||'slate')));
+  setToggle('toggle-compact',!!p.compactSidebar);
+  setToggle('toggle-usage',p.showUsage!==false);
+  setToggle('toggle-quickactions',p.showQuickActions!==false);
+  setToggle('toggle-pending',p.showPending!==false);
+  document.getElementById('sb-usage-block').style.display=p.showUsage===false?'none':'';
+}
+
+function setToggle(id,on){const el=document.getElementById(id);if(el)el.classList.toggle('on',on)}
+
+function populateSidebar(user){
+  document.getElementById('sb-avatar').textContent=user.avatar;
+  document.getElementById('sb-name').textContent=user.name;
+  document.getElementById('sb-role').textContent=user.role+' — '+user.org;
+  const isAdmin=user.role==='Administrator';
+  const isEnterprise=user.plan==='enterprise';
+  document.getElementById('sb-admin-section').style.display=isAdmin?'':'none';
+  document.getElementById('sb-admin-nav').style.display=isAdmin?'':'none';
+  const firmEl=document.getElementById('sb-firm-overview-item');
+  if(firmEl)firmEl.style.display=(isAdmin&&isEnterprise)?'':'none';
+  updateUsageMeter(user);
+}
+
+function updateUsageMeter(user){
+  const count=user.weeklyCount||0;
+  const isPro=user.plan==='pro'||user.plan==='enterprise';
+  const limit=isPro?'&#x221E;':String(FREE_LIMIT);
+  const pct=isPro?Math.min((count/20)*100,100):Math.min((count/FREE_LIMIT)*100,100);
+  document.getElementById('sb-usage-count').innerHTML=count+' / '+limit;
+  const fill=document.getElementById('sb-usage-fill');
+  fill.style.width=pct+'%';
+  fill.className='sb-usage-fill'+(pct>=80?' danger':pct>=60?' warn':'');
+  document.getElementById('sb-upgrade-btn').classList.toggle('show',!isPro&&pct>=60);
+  const badge=document.getElementById('sb-usage-badge');
+  if(!isPro&&count>=FREE_LIMIT){badge.textContent='LIMIT';badge.style.display=''}
+  else badge.style.display='none';
+}
+
+// ── NAVIGATION WITH TRANSITIONS ────────────────────────────
+const BREADCRUMBS={dashboard:'Dashboard',analyze:'Analyse Document',results:'Analysis Results',history:'History',reports:'Reports',settings:'Settings',team:'Team Management',pricing:'Pricing',admin:'Firm Overview'};
+
+function navigate(view){
+  if(currentView===view||navBusy)return;
+  navBusy=true;
+
+  const prev=currentView;
+  const prevEl=prev?document.getElementById('view-'+prev):null;
+  if(prevEl){prevEl.classList.remove('active')}
+
+  const prevItem=prev?document.querySelector('.sb-item[data-view="'+prev+'"]'):null;
+  if(prevItem)prevItem.classList.remove('active');
+  const nextItem=document.querySelector('.sb-item[data-view="'+view+'"]');
+  if(nextItem)nextItem.classList.add('active');
+
+  currentView=view;
+  document.getElementById('bc-current').textContent=BREADCRUMBS[view]||view;
+
+  const delay=prevEl?120:0;
+  setTimeout(()=>{
+    const nextEl=document.getElementById('view-'+view);
+    if(nextEl)nextEl.classList.add('active');
+    navBusy=false;
+    if(view==='dashboard')buildDashboard();
+    if(view==='analyze')buildAnalyzeView();
+    if(view==='history')buildHistory();
+    if(view==='reports')buildReports();
+    if(view==='settings')buildSettings();
+    if(view==='team')buildTeam();
+    if(view==='admin')buildAdminDashboard();
+  },delay);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function buildDashboard(){
+  const user=getCurrentUser();if(!user)return;
+  const analyses=user.analyses||[];
+  const complete=analyses.filter(a=>a.status==='complete');
+  const pending=analyses.filter(a=>a.status==='pending');
+  const critCount=complete.filter(a=>a.riskLevel==='critical').length;
+  const totalAccepted=complete.reduce((s,a)=>s+(a.acceptedFixes||0),0);
+  const h=new Date().getHours();
+  document.getElementById('dash-greeting').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+user.name.split(' ')[0];
+
+  document.getElementById('dash-stats').innerHTML=[
+    {label:'Total Analyses',value:analyses.length,iconCls:'blue',icon:'docs',change:'+3 this week',dir:'up'},
+    {label:'Critical Findings',value:critCount,iconCls:'red',icon:'alert',change:critCount>0?'Requires attention':'All clear',dir:critCount>0?'down':'up'},
+    {label:'Fixes Applied',value:totalAccepted,iconCls:'green',icon:'check',change:'AI suggestions accepted',dir:'up'},
+    {label:'Pending Reviews',value:pending.length,iconCls:'amber',icon:'clock',change:pending.length>0?'Awaiting analysis':'All clear',dir:pending.length>0?'down':'up'},
+  ].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}<div class="stat-icon ${s.iconCls}">${statIcon(s.icon,s.iconCls)}</div></div><div class="stat-value">${s.value}</div><div class="stat-change ${s.dir}">${s.dir==='up'?'&#x2191;':'&#x2193;'} ${s.change}</div></div>`).join('');
+
+  // Enterprise admin panel
+  const adminPanel=document.getElementById('dash-admin-panel');
+  if(user.plan==='enterprise'&&user.role==='Administrator'){
+    const db=getDB();
+    const firmMembers=db.users.filter(u=>u.org===user.org);
+    const seatTotal=25;
+    const seatUsed=firmMembers.length;
+    const firmAnalyses=firmMembers.flatMap(u=>u.analyses||[]);
+    const firmComplete=firmAnalyses.filter(a=>a.status==='complete');
+    adminPanel.innerHTML=`<div class="card card-pad" style="border:1.5px solid rgba(13,16,20,0.10)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t1)">Enterprise Administration</div>
+        <button class="btn btn-outline btn-sm" onclick="navigate('admin')">Firm Overview &rarr;</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div style="padding:14px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:6px">Seats Used</div><div style="font-family:var(--ff-m);font-size:24px;color:var(--t1)">${seatUsed}<span style="font-size:13px;color:var(--t3);font-family:var(--ff-b)"> / ${seatTotal}</span></div></div>
+        <div style="padding:14px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:6px">Firm Analyses</div><div style="font-family:var(--ff-m);font-size:24px;color:var(--t1)">${firmComplete.length}</div></div>
+        <div style="padding:14px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.06)"><div style="font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:6px">Critical Docs</div><div style="font-family:var(--ff-m);font-size:24px;color:var(--critical)">${firmComplete.filter(a=>a.riskLevel==='critical').length}</div></div>
+      </div>
+    </div>`;
+  } else {
+    adminPanel.innerHTML='';
+  }
+
+  const recent=[...complete].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  document.getElementById('dash-recent-table').innerHTML=recent.length===0
+    ?emptyState('No analyses yet','Upload a document to get started')
+    :`<table class="data-table"><thead><tr><th>Document</th><th>Category</th><th>Risk Score</th><th>Date</th><th>Status</th></tr></thead><tbody>
+      ${recent.map(a=>`<tr onclick="openAnalysis('${a.id}')" style="cursor:pointer">
+        <td><div class="doc-name">${escH(a.name)}</div></td>
+        <td><span class="cat-pill">${catLabel(a.category)}</span></td>
+        <td><span class="num-cell" style="color:${riskColor(a.riskLevel)}">${a.riskScore>0?a.riskScore:'&#x2014;'}</span></td>
+        <td style="font-size:12px;color:var(--t3)">${fmtDate(a.date)}</td>
+        <td>${riskBadge(a.riskLevel)}</td>
+      </tr>`).join('')}</tbody></table>`;
+
+  // Trend chart
+  document.getElementById('dash-trend-chart').innerHTML=buildTrendChart(complete);
+
+  // Risk by category
+  const catCounts={};CATEGORIES.forEach(c=>catCounts[c.id]=0);
+  complete.forEach(a=>{if(catCounts[a.category]!==undefined)catCounts[a.category]++});
+  const maxCat=Math.max(...Object.values(catCounts),1);
+  document.getElementById('dash-risk-dist').innerHTML=CATEGORIES.map(c=>`
+    <div class="risk-dist-row"><div class="risk-dist-label">${c.label}</div>
+    <div class="risk-dist-bar-wrap"><div class="risk-dist-bar" style="width:${((catCounts[c.id]||0)/maxCat*100).toFixed(0)}%;background:var(--nardo-d)"></div></div>
+    <div class="risk-dist-val">${catCounts[c.id]||0}</div></div>`).join('');
+
+  // Pending
+  document.getElementById('pending-count-label').textContent=pending.length+' document'+(pending.length!==1?'s':'');
+  document.getElementById('dash-pending').innerHTML=pending.length===0
+    ?emptyState('All clear','No documents awaiting review')
+    :`<div class="pending-list">${pending.map(a=>`
+      <div class="pending-item"><div class="pending-dot" style="background:var(--medium)"></div>
+      <div class="pending-info"><div class="pending-name">${escH(a.name)}</div><div class="pending-meta">${catLabel(a.category)} &bull; ${fmtDate(a.date)}</div></div>
+      <button class="pending-btn" onclick="openAnalysis('${a.id}')">View &rarr;</button>
+      </div>`).join('')}</div>`;
+
+  // Severity chart
+  const sevCounts={critical:0,high:0,medium:0,low:0};
+  complete.forEach(a=>(a.findings||[]).forEach(f=>{if(sevCounts[f.sev]!==undefined)sevCounts[f.sev]++}));
+  document.getElementById('dash-severity-chart').innerHTML=buildSeverityDonut(sevCounts);
+}
+
+function buildTrendChart(analyses){
+  const weeks=[];
+  const now=new Date();
+  for(let i=7;i>=0;i--){
+    const d=new Date(now);
+    d.setDate(d.getDate()-d.getDay()-i*7);
+    d.setHours(0,0,0,0);
+    weeks.push({start:d.getTime(),end:d.getTime()+7*24*60*60*1000,label:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})});
+  }
+  const counts=weeks.map(w=>analyses.filter(a=>{const t=new Date(a.date).getTime();return t>=w.start&&t<w.end}).length);
+  const w=560,h=80,pad=10;
+  const max=Math.max(...counts,1);
+  const pts=counts.map((c,i)=>({x:(i/(counts.length-1))*(w-2*pad)+pad,y:h-pad-(c/max)*(h-2*pad)}));
+  const pathD=pts.map((p,i)=>(i===0?`M${p.x},${p.y}`:`L${p.x},${p.y}`)).join(' ');
+  const areaD=`${pathD} L${pts[pts.length-1].x},${h} L${pts[0].x},${h} Z`;
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}" style="overflow:visible">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--nardo-d)" stop-opacity="0.18"/><stop offset="100%" stop-color="var(--nardo-d)" stop-opacity="0.02"/></linearGradient></defs>
+    <path d="${areaD}" fill="url(#tg)"/>
+    <path d="${pathD}" fill="none" stroke="var(--nardo-d)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="var(--nardo-d)"/>${counts[i]>0?`<text x="${p.x}" y="${p.y-8}" text-anchor="middle" font-size="9" font-family="JetBrains Mono" fill="var(--t3)">${counts[i]}</text>`:''}`).join('')}
+  </svg>
+  <div class="trend-labels">${weeks.map((w,i)=>i%2===0?`<span class="trend-label">${w.label}</span>`:'<span></span>').join('')}</div>`;
+}
+
+function buildSeverityDonut(sev){
+  const data=[{label:'Critical',count:sev.critical,color:'var(--critical)'},{label:'High',count:sev.high,color:'var(--high)'},{label:'Medium',count:sev.medium,color:'var(--medium)'},{label:'Low',count:sev.low,color:'var(--low)'}];
+  const total=data.reduce((s,d)=>s+d.count,0);
+  if(!total)return emptyState('No findings yet','Run some analyses to see breakdown');
+  const r=36,circ=2*Math.PI*r;
+  let cum=0;
+  const segs=data.map(d=>{const len=(d.count/total)*circ;const s=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${d.color}" stroke-width="14" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-(cum)}" transform="rotate(-90 50 50)"/>`;cum+=len;return s;}).join('');
+  return `<div class="donut-wrap">
+    <svg viewBox="0 0 100 100" width="100" height="100" style="flex-shrink:0">
+      <circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(0,0,0,0.05)" stroke-width="14"/>
+      ${segs}
+      <text x="50" y="54" text-anchor="middle" font-size="13" font-family="JetBrains Mono" fill="var(--t1)">${total}</text>
+    </svg>
+    <div class="donut-legend">${data.map(d=>`<div class="donut-legend-row"><div class="donut-legend-dot" style="background:${d.color}"></div>${d.label}: <strong style="font-family:var(--ff-m)">${d.count}</strong></div>`).join('')}</div>
+  </div>`;
+}
+
+function statIcon(type,cls){
+  const c=({red:'var(--critical)',green:'var(--low)',amber:'var(--medium)',blue:'#3264C8'})[cls]||'var(--t3)';
+  return ({
+    docs:`<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"><path d="M8 1H4a1 1 0 00-1 1v10a1 1 0 001 1h6a1 1 0 001-1V5L8 1z"/><path d="M8 1v4h3"/></svg>`,
+    alert:`<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"><path d="M7 1L1 12h12L7 1z"/><path d="M7 5v3M7 10v.5"/></svg>`,
+    check:`<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"><polyline points="2,7 5,10 12,4"/></svg>`,
+    clock:`<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v2.5l1.5 1.5"/></svg>`,
+  })[type]||'';
+}
+
+// ── ANALYSE ────────────────────────────────────────────────
+function buildAnalyzeView(){
+  document.getElementById('cat-pills').innerHTML=CATEGORIES.map(c=>`<button class="cat-pill-sel${c.id===selectedCategory?' sel':''}" onclick="selectCategory('${c.id}')">${escH(c.label)}</button>`).join('');
+  document.getElementById('analysis-progress').classList.remove('show');
+}
+function selectCategory(id){selectedCategory=id;document.querySelectorAll('.cat-pill-sel').forEach(b=>{b.classList.toggle('sel',b.textContent.trim()===catLabel(id))})}
+function handleDragOver(e){e.preventDefault();document.getElementById('drop-zone').classList.add('drag-over')}
+function handleDragLeave(){document.getElementById('drop-zone').classList.remove('drag-over')}
+function handleDrop(e){e.preventDefault();document.getElementById('drop-zone').classList.remove('drag-over');if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])}
+function handleFileSelect(input){if(input.files[0])setFile(input.files[0])}
+function setFile(file){selectedFile=file;document.getElementById('fs-name').textContent=file.name;const ext=(file.name.split('.').pop()||'').toUpperCase();document.getElementById('fs-meta').textContent=ext+' • '+(file.size/1024/1024).toFixed(1)+' MB';document.getElementById('file-selected').classList.add('show');document.getElementById('drop-zone').style.opacity='0.5';document.getElementById('btn-analyse').removeAttribute('disabled')}
+function clearFile(){selectedFile=null;document.getElementById('file-selected').classList.remove('show');document.getElementById('drop-zone').style.opacity='';document.getElementById('btn-analyse').setAttribute('disabled','');document.getElementById('file-input').value='';document.getElementById('analysis-progress').classList.remove('show')}
+
+function startAnalysis(){
+  const user=getCurrentUser();if(!user)return;
+  resetWeeklyIfNeeded(user);
+  if(user.plan==='free'&&user.weeklyCount>=FREE_LIMIT){showFreemiumModal();return}
+  if(!selectedFile){showToast('Please select a document first');return}
+  const steps=['Parsing document structure','Identifying contract clauses','Applying UK law intelligence','Generating AI clause fixes','Compiling risk report'];
+  const prog=document.getElementById('analysis-progress');
+  const stepsEl=document.getElementById('ap-steps');
+  prog.classList.add('show');
+  stepsEl.innerHTML=steps.map((s,i)=>`<div class="ap-step" id="step-${i}"><div class="ap-step-icon" id="step-icon-${i}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"><circle cx="8" cy="8" r="6"/></svg></div><div class="ap-step-label" id="step-label-${i}">${escH(s)}</div></div>`).join('');
+  document.getElementById('btn-analyse').setAttribute('disabled','');
+  let i=0;
+  function nextStep(){
+    if(i>0){document.getElementById('step-'+(i-1)).classList.remove('active');document.getElementById('step-'+(i-1)).classList.add('done');document.getElementById('step-icon-'+(i-1)).innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--low)" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><polyline points="5,8 7,10 11,6"/></svg>`;document.getElementById('step-label-'+(i-1)).classList.add('done')}
+    if(i>=steps.length){completeAnalysis(user);return}
+    document.getElementById('step-'+i).classList.add('active');
+    document.getElementById('step-icon-'+i).innerHTML=`<svg class="spin" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--nardo-l)" stroke-width="1.5"><circle cx="8" cy="8" r="6" stroke-dasharray="24 14"/></svg>`;
+    i++;setTimeout(nextStep,600+Math.random()*400);
+  }
+  nextStep();
+}
+
+function completeAnalysis(user){
+  const findings=(UK_FINDINGS[selectedCategory]||[]).map(f=>({...f,status:'pending'}));
+  const score=findings.length===0?0:Math.min(findings.reduce((s,f)=>s+({critical:35,high:20,medium:10,low:5}[f.sev]||0),0),99);
+  const riskLevel=score===0?'clear':score>=70?'critical':score>=45?'high':score>=20?'medium':'low';
+  const analysis={id:'a_'+Date.now(),name:selectedFile.name.replace(/\.[^.]+$/,''),category:selectedCategory,date:new Date().toISOString().split('T')[0],status:'complete',riskScore:score,riskLevel:riskLevel,findings:findings,acceptedFixes:0,org:user.org};
+  user.analyses=user.analyses||[];user.analyses.unshift(analysis);user.weeklyCount=(user.weeklyCount||0)+1;
+  saveCurrentUser(user);updateUsageMeter(user);currentAnalysis=analysis;clearFile();navigate('results');buildResults(analysis);
+  if(riskLevel==='clear')setTimeout(()=>showClearOverlay(),500);
+}
+
+// ── RESULTS ────────────────────────────────────────────────
+function buildResults(a){
+  if(!a)return;currentAnalysis=a;
+  document.getElementById('res-doc-name').textContent=a.name;
+  document.getElementById('res-cat-pill').innerHTML=`<span class="cat-pill">${catLabel(a.category)}</span>`;
+  document.getElementById('res-date').textContent=fmtDate(a.date);
+  document.getElementById('res-gauge-wrap').innerHTML=buildGauge(a.riskScore,a.riskLevel);
+  const f=a.findings||[];const sev={critical:0,high:0,medium:0,low:0};f.forEach(x=>{if(sev[x.sev]!==undefined)sev[x.sev]++});
+  document.getElementById('res-summary-strip').innerHTML=Object.entries(sev).map(([k,v])=>`<div style="padding:14px;text-align:center;border-right:1px solid rgba(0,0,0,0.06)"><div style="font-family:var(--ff-m);font-size:22px;color:${riskColor(k)}">${v}</div><div style="font-size:11px;font-weight:600;color:var(--t3);margin-top:3px;text-transform:uppercase;letter-spacing:0.06em">${k}</div></div>`).join('');
+  document.getElementById('findings-filter-sev').value='';document.getElementById('findings-filter-status').value='';
+  renderFindings(f);
+}
+function buildGauge(score,level){const circ=2*Math.PI*54;const arc=circ*0.75;const offset=arc-(arc*score/100);const col=riskColor(level);return `<svg class="gauge-svg" viewBox="0 0 160 120"><circle class="gauge-track" cx="80" cy="80" r="54" stroke-dasharray="${arc} ${circ-arc}" transform="rotate(135 80 80)"/><circle class="gauge-fill" cx="80" cy="80" r="54" stroke="${col}" stroke-dasharray="${arc} ${circ-arc}" stroke-dashoffset="${offset}" transform="rotate(135 80 80)"/></svg><div class="gauge-number">${score}<span class="gauge-unit">/100</span></div>`}
+function renderFindings(findings){const sevF=document.getElementById('findings-filter-sev').value;const statF=document.getElementById('findings-filter-status').value;let filtered=findings;if(sevF)filtered=filtered.filter(f=>f.sev===sevF);if(statF)filtered=filtered.filter(f=>f.status===statF);document.getElementById('findings-count').innerHTML=`Showing <strong>${filtered.length}</strong> of <strong>${findings.length}</strong> findings`;if(filtered.length===0){document.getElementById('findings-list').innerHTML=emptyState('No findings match filters','Adjust the filters above');return}document.getElementById('findings-list').innerHTML=filtered.map(f=>buildFindingHTML(f)).join('')}
+function buildFindingHTML(f){const statusTag=f.status!=='pending'?`<span class="finding-status-tag ${f.status}">${f.status==='accepted'?'Fix Applied':'Dismissed'}</span>`:'';return `<div class="finding-item" id="finding-${f.id}"><div class="finding-header" onclick="toggleFinding('${f.id}')"><span class="finding-sev ${f.sev}">${f.sev}</span><div class="finding-info"><div class="finding-clause">${escH(f.clause)}</div><div class="finding-desc">${escH(f.desc)}</div></div><span class="finding-page">${escH(f.page)}</span>${statusTag}<svg class="chevron-icon" id="chev-${f.id}" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg></div><div class="finding-body" id="fb-${f.id}"><div class="clause-block original"><div class="cb-label"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 1L1 10h10L6 1z"/><path d="M6 4v3M6 8.5v.5"/></svg>Problematic Clause</div><div class="cb-text">${escH(f.original)}</div></div><div class="clause-block fix"><div class="cb-label"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6l3 4 5-7"/></svg>RRRISK Intelligence &mdash; Suggested Fix</div><div class="cb-text">${escH(f.fix)}</div><div class="cb-authority"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 1L1 4.5v3.5c0 1.38 2 3 4.5 3.5C8 11 10 9.38 10 8V4.5L5.5 1z"/></svg>Legal authority: ${escH(f.authority)}</div></div><div class="finding-actions">${f.status==='pending'?`<button class="btn-accept" onclick="applyFix('${f.id}')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2,6 4.5,9 10,3"/></svg>Apply Fix</button><button class="btn-dismiss" onclick="dismissFix('${f.id}')">Dismiss</button>`:`<span class="finding-note">${f.status==='accepted'?'Fix applied to document':'Finding dismissed'}</span>`}</div></div></div>`}
+function toggleFinding(id){const body=document.getElementById('fb-'+id);const chev=document.getElementById('chev-'+id);const isOpen=body.classList.contains('open');body.classList.toggle('open',!isOpen);chev.classList.toggle('open',!isOpen)}
+function filterFindings(){if(currentAnalysis)renderFindings(currentAnalysis.findings||[])}
+function applyFix(fid){if(!currentAnalysis)return;const f=currentAnalysis.findings.find(x=>x.id===fid);if(!f||f.status!=='pending')return;f.status='accepted';currentAnalysis.acceptedFixes=(currentAnalysis.acceptedFixes||0)+1;updateAnalysisInDB(currentAnalysis);renderFindings(currentAnalysis.findings);showToast('Fix applied — clause updated')}
+function dismissFix(fid){if(!currentAnalysis)return;const f=currentAnalysis.findings.find(x=>x.id===fid);if(!f||f.status!=='pending')return;f.status='dismissed';updateAnalysisInDB(currentAnalysis);renderFindings(currentAnalysis.findings);showToast('Finding dismissed')}
+function applyAllFixes(){if(!currentAnalysis)return;let count=0;currentAnalysis.findings.forEach(f=>{if(f.status==='pending'){f.status='accepted';currentAnalysis.acceptedFixes++;count++}});if(count===0){showToast('No pending findings to apply');return}updateAnalysisInDB(currentAnalysis);renderFindings(currentAnalysis.findings);showToast(count+' fix'+(count!==1?'es':'')+' applied')}
+function updateAnalysisInDB(analysis){const user=getCurrentUser();if(!user)return;const idx=user.analyses.findIndex(a=>a.id===analysis.id);if(idx!==-1){user.analyses[idx]=analysis;saveCurrentUser(user)}}
+function openAnalysis(id){const user=getCurrentUser();if(!user)return;const a=user.analyses.find(x=>x.id===id);if(!a)return;currentAnalysis=a;navigate('results');buildResults(a)}
+function exportReport(){showToast('Export available on Pro plan')}
+function showClearOverlay(){document.getElementById('clear-overlay').classList.add('show')}
+function dismissClear(){document.getElementById('clear-overlay').classList.remove('show')}
+
+// ── HISTORY ────────────────────────────────────────────────
+function buildHistory(){
+  const user=getCurrentUser();if(!user)return;
+  const allTabs=[{id:'all',label:'All'},...CATEGORIES];
+  document.getElementById('hist-cat-tabs').innerHTML=allTabs.map(c=>`<button class="cat-tab${histCategoryFilter===c.id?' active':''}" onclick="setHistCat('${c.id}')">${escH(c.label)}</button>`).join('');
+  const riskF=document.getElementById('hist-risk-filter').value;
+  const sort=document.getElementById('hist-sort').value;
+  const search=document.getElementById('hist-search').value.toLowerCase();
+  let analyses=[...(user.analyses||[])];
+  if(histCategoryFilter!=='all')analyses=analyses.filter(a=>a.category===histCategoryFilter);
+  if(riskF)analyses=analyses.filter(a=>a.riskLevel===riskF);
+  if(search)analyses=analyses.filter(a=>a.name.toLowerCase().includes(search));
+  if(sort==='date-desc')analyses.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  else if(sort==='date-asc')analyses.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  else if(sort==='risk-desc')analyses.sort((a,b)=>b.riskScore-a.riskScore);
+  else if(sort==='risk-asc')analyses.sort((a,b)=>a.riskScore-b.riskScore);
+  if(analyses.length===0){document.getElementById('hist-table-wrap').innerHTML=emptyState('No analyses found','Try adjusting your filters');return}
+  document.getElementById('hist-table-wrap').innerHTML=`<table class="data-table"><thead><tr><th style="padding-left:16px">Document</th><th>Category</th><th>Findings</th><th>Risk Score</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${analyses.map(a=>`<tr><td style="padding-left:16px"><div class="doc-name">${escH(a.name)}</div><div class="doc-org">${escH(a.org||'')}</div></td><td><span class="cat-pill">${catLabel(a.category)}</span></td><td><span class="num-cell">${(a.findings||[]).length}</span></td><td><span class="num-cell" style="color:${riskColor(a.riskLevel)}">${a.riskScore>0?a.riskScore:'&#x2014;'}</span></td><td style="font-size:12px;color:var(--t3)">${fmtDate(a.date)}</td><td>${riskBadge(a.riskLevel)}</td><td><button class="btn btn-outline btn-xs" onclick="openAnalysis('${a.id}')">View &rarr;</button></td></tr>`).join('')}</tbody></table>`;
+}
+function setHistCat(id){histCategoryFilter=id;buildHistory()}
+
+// ── REPORTS ────────────────────────────────────────────────
+function buildReports(){
+  const user=getCurrentUser();if(!user)return;
+  const analyses=(user.analyses||[]).filter(a=>a.status==='complete');
+  const total=analyses.length;
+  const critical=analyses.filter(a=>a.riskLevel==='critical').length;
+  const totalFindings=analyses.reduce((s,a)=>s+(a.findings||[]).length,0);
+  const totalAccepted=analyses.reduce((s,a)=>s+(a.acceptedFixes||0),0);
+  document.getElementById('report-stats').innerHTML=[
+    {label:'Documents Reviewed',value:total,iconCls:'blue',icon:'docs'},
+    {label:'Critical Risk Docs',value:critical,iconCls:'red',icon:'alert'},
+    {label:'Total Findings',value:totalFindings,iconCls:'amber',icon:'clock'},
+    {label:'Fixes Accepted',value:totalAccepted,iconCls:'green',icon:'check'},
+  ].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}<div class="stat-icon ${s.iconCls}">${statIcon(s.icon,s.iconCls)}</div></div><div class="stat-value">${s.value}</div></div>`).join('');
+  const catData=CATEGORIES.map(c=>({label:c.label,count:analyses.filter(a=>a.category===c.id).length})).filter(c=>c.count>0).sort((a,b)=>b.count-a.count);
+  const maxC=Math.max(...catData.map(c=>c.count),1);
+  document.getElementById('report-by-cat').innerHTML=catData.map(c=>`<div class="mbc-row"><div class="mbc-label">${escH(c.label)}</div><div class="mbc-bar-wrap"><div class="mbc-bar" style="width:${(c.count/maxC*100).toFixed(0)}%;background:var(--nardo-d)"></div></div><div class="mbc-val">${c.count}</div></div>`).join('')||emptyState('No data yet','Run some analyses first');
+  const riskData=[{label:'Critical',count:analyses.filter(a=>a.riskLevel==='critical').length,col:'var(--critical)'},{label:'High',count:analyses.filter(a=>a.riskLevel==='high').length,col:'var(--high)'},{label:'Medium',count:analyses.filter(a=>a.riskLevel==='medium').length,col:'var(--medium)'},{label:'Low',count:analyses.filter(a=>a.riskLevel==='low').length,col:'var(--low)'},{label:'Clear',count:analyses.filter(a=>a.riskLevel==='clear').length,col:'var(--clear)'}];
+  const maxR=Math.max(...riskData.map(r=>r.count),1);
+  document.getElementById('report-by-risk').innerHTML=riskData.map(r=>`<div class="mbc-row"><div class="mbc-label">${r.label}</div><div class="mbc-bar-wrap"><div class="mbc-bar" style="width:${(r.count/maxR*100).toFixed(0)}%;background:${r.col}"></div></div><div class="mbc-val">${r.count}</div></div>`).join('');
+  const sevCounts={critical:0,high:0,medium:0,low:0};
+  analyses.forEach(a=>(a.findings||[]).forEach(f=>{if(sevCounts[f.sev]!==undefined)sevCounts[f.sev]++}));
+  document.getElementById('report-donut').innerHTML=buildSeverityDonut(sevCounts);
+  const pct=totalFindings>0?Math.round((totalAccepted/totalFindings)*100):0;
+  document.getElementById('report-fix-rate').innerHTML=`<div style="display:flex;align-items:center;gap:16px;padding:16px 0"><div style="font-family:var(--ff-m);font-size:48px;color:var(--t1);line-height:1">${pct}<span style="font-size:20px;color:var(--t3)">%</span></div><div><div style="font-size:13px;font-weight:600;color:var(--t1)">${totalAccepted} of ${totalFindings} findings</div><div style="font-size:12px;color:var(--t3);margin-top:3px">AI fixes accepted by your team</div></div></div><div style="height:8px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--low);border-radius:999px;transition:width 0.8s var(--eo)"></div></div>`;
+  const clauseCounts={};analyses.forEach(a=>(a.findings||[]).forEach(f=>{const key=f.clause.split('—')[0].trim();clauseCounts[key]=(clauseCounts[key]||0)+1}));
+  const topClauses=Object.entries(clauseCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('report-top-clauses').innerHTML=topClauses.length===0?emptyState('No data yet','Run some analyses first'):`<table class="data-table" style="margin-top:8px"><tbody>${topClauses.map(([k,v],i)=>`<tr><td style="font-size:12px;color:var(--t3);font-family:var(--ff-m)">#${i+1}</td><td style="font-size:13px;color:var(--t1)">${escH(k)}</td><td><span class="num-cell">${v}\xd7</span></td></tr>`).join('')}</tbody></table>`;
+}
+
+// ── SETTINGS ──────────────────────────────────────────────
+function buildSettings(){
+  const user=getCurrentUser();if(!user)return;
+  document.getElementById('sp-name').value=user.name;
+  document.getElementById('sp-email').value=user.email;
+  document.getElementById('sp-org').value=user.org;
+  document.getElementById('sp-role-disp').value=user.role;
+  const planNames={free:'Free',pro:'Pro',enterprise:'Enterprise'};
+  document.getElementById('plan-current-info').innerHTML=`<div style="padding:16px;border-radius:12px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.07);display:flex;align-items:center;gap:16px"><div style="flex:1"><div style="font-size:13px;font-weight:700;color:var(--t1)">Current Plan: ${planNames[user.plan]||user.plan}</div><div style="font-size:12px;color:var(--t3);margin-top:3px">${user.plan==='free'?'10 analyses per week':user.plan==='enterprise'?'Firm-wide enterprise access':'Unlimited analyses'}</div></div>${user.plan!=='enterprise'?`<button class="btn btn-outline btn-sm" onclick="navigate('pricing')">View Plans</button>`:''}</div>`;
+  const count=user.weeklyCount||0;const isPro=user.plan!=='free';const limit=isPro?'∞':String(FREE_LIMIT);const pct=isPro?0:Math.min((count/FREE_LIMIT)*100,100);
+  document.getElementById('plan-usage-detail').innerHTML=`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:13px;color:var(--t2)">Weekly analyses</span><span style="font-family:var(--ff-m);font-size:13px;color:var(--t1)">${count} / ${limit}</span></div><div style="height:6px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--nardo-d);border-radius:999px"></div></div></div><div style="font-size:12px;color:var(--t3)">Week resets every Sunday. Current plan: <strong>${planNames[user.plan]||user.plan}</strong></div>`;
+  applyPreferences(user);
+}
+
+function switchSettingsPane(pane){
+  const panes=['profile','security','plan','preferences','appearance','policies'];
+  document.querySelectorAll('.settings-nav-item').forEach((el,i)=>el.classList.toggle('active',panes[i]===pane));
+  document.querySelectorAll('.settings-pane').forEach(el=>el.classList.remove('active'));
+  document.getElementById('spane-'+pane).classList.add('active');
+}
+
+function switchPolicyTab(tab){
+  document.querySelectorAll('.policy-tab').forEach(t=>t.classList.toggle('active',t.onclick.toString().includes(`'${tab}'`)));
+  document.querySelectorAll('.policy-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ppane-'+tab).classList.add('active');
+}
+
+function saveProfile(){const user=getCurrentUser();if(!user)return;const n=document.getElementById('sp-name').value.trim();const o=document.getElementById('sp-org').value.trim();if(n)user.name=n;if(o)user.org=o;user.avatar=user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);saveCurrentUser(user);populateSidebar(user);showToast('Profile updated')}
+function changePassword(){const user=getCurrentUser();if(!user)return;const cur=document.getElementById('sp-cur-pass').value;const nw=document.getElementById('sp-new-pass').value;const conf=document.getElementById('sp-conf-pass').value;if(cur!==user.password){showToast('Current password is incorrect');return}if(nw.length<8){showToast('New password must be at least 8 characters');return}if(nw!==conf){showToast('Passwords do not match');return}user.password=nw;saveCurrentUser(user);document.getElementById('sp-cur-pass').value='';document.getElementById('sp-new-pass').value='';document.getElementById('sp-conf-pass').value='';showToast('Password updated')}
+function savePreferences(){showToast('Preferences saved')}
+
+// ── APPEARANCE ─────────────────────────────────────────────
+function getPrefs(){const user=getCurrentUser();return user?user.preferences||{}:{}}
+function savePrefs(prefs){const user=getCurrentUser();if(!user)return;user.preferences=prefs;saveCurrentUser(user)}
+
+function setAccent(accent){
+  const user=getCurrentUser();if(!user)return;
+  const prefs=getPrefs();prefs.accent=accent;savePrefs(prefs);
+  document.documentElement.setAttribute('data-accent',accent);
+  document.querySelectorAll('.accent-swatch').forEach(s=>s.classList.toggle('active',s.dataset.accent===accent));
+  showToast('Accent colour updated');
+}
+
+function toggleCompact(){
+  const user=getCurrentUser();if(!user)return;
+  const prefs=getPrefs();prefs.compactSidebar=!prefs.compactSidebar;savePrefs(prefs);
+  document.body.classList.toggle('sb-compact',prefs.compactSidebar);
+  setToggle('toggle-compact',prefs.compactSidebar);
+}
+
+function toggleWidget(widget){
+  const user=getCurrentUser();if(!user)return;
+  const prefs=getPrefs();
+  const key='show'+widget.charAt(0).toUpperCase()+widget.slice(1);
+  prefs[key]=prefs[key]===false;
+  savePrefs(prefs);
+  setToggle('toggle-'+widget,prefs[key]!==false);
+  if(widget==='usage')document.getElementById('sb-usage-block').style.display=prefs[key]===false?'none':'';
+  showToast('Setting saved');
+}
+
+// ── TEAM ──────────────────────────────────────────────────
+function buildTeam(){
+  const db=getDB();const user=getCurrentUser();if(!user)return;
+  const isAdmin=user.role==='Administrator';
+  const isEnterprise=user.plan==='enterprise';
+  const members=db.users.filter(u=>u.org===user.org);
+  const seatTotal=isEnterprise?25:5;
+  const seatInfoEl=document.getElementById('team-seat-info');
+  if(isAdmin){
+    const pct=Math.min((members.length/seatTotal)*100,100);
+    seatInfoEl.innerHTML=`<div class="card card-pad" style="margin-bottom:0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:13px;font-weight:600;color:var(--t1)">Seat Usage</span><span style="font-family:var(--ff-m);font-size:12px;color:var(--t3)">${members.length} / ${seatTotal} seats</span></div><div class="seat-bar-wrap"><div class="seat-bar" style="width:${pct}%"></div></div>${isEnterprise?`<div style="font-size:11px;color:var(--t3);margin-top:6px">Enterprise plan &mdash; up to ${seatTotal} seats. Contact enterprise@info-rrr.com to expand.</div>`:''}</div>`;
+  } else {seatInfoEl.innerHTML='';}
+  document.getElementById('team-members-list').innerHTML=members.map(m=>`
+    <div class="member-row">
+      <div class="member-avatar">${m.avatar}</div>
+      <div class="member-info"><div class="member-name">${escH(m.name)}</div><div class="member-email">${escH(m.email)}</div></div>
+      <span class="member-role${m.role==='Administrator'?' admin':''}">${m.role}</span>
+      <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,0.05);color:var(--t3);text-transform:uppercase;letter-spacing:0.06em">${m.plan||'free'}</span>
+      ${m.id!==user.id&&isAdmin?`<div class="member-actions"><button class="btn btn-outline btn-xs" onclick="openEditModal('${m.id}')">Edit</button><button class="btn btn-danger btn-xs" onclick="removeMember('${m.id}')">Remove</button></div>`:'<span style="font-size:11px;color:var(--t3)">You</span>'}
+    </div>`).join('');
+}
+
+function toggleInviteForm(){document.getElementById('invite-form').classList.toggle('show')}
+function sendInvite(){const email=document.getElementById('inv-email').value.trim();if(!email){showToast('Please enter an email address');return}showToast('Invitation sent to '+email);document.getElementById('inv-email').value='';toggleInviteForm()}
+function removeMember(uid){const user=getCurrentUser();if(!user||user.role!=='Administrator'){showToast('Insufficient permissions');return}const db=getDB();db.users=db.users.filter(u=>u.id!==uid);saveDB(db);buildTeam();showToast('Member removed')}
+
+// ── EDIT MEMBER MODAL ──────────────────────────────────────
+let editingMemberId=null;
+function openEditModal(uid){
+  const db=getDB();const m=db.users.find(u=>u.id===uid);if(!m)return;
+  editingMemberId=uid;
+  document.getElementById('edit-member-name').textContent='Edit: '+m.name;
+  document.getElementById('em-role').value=m.role||'Analyst';
+  document.getElementById('em-plan').value=m.plan||'free';
+  document.getElementById('edit-member-modal').classList.add('show');
+}
+function closeEditModal(){document.getElementById('edit-member-modal').classList.remove('show');editingMemberId=null}
+function saveEditMember(){
+  if(!editingMemberId)return;
+  const db=getDB();const idx=db.users.findIndex(u=>u.id===editingMemberId);
+  if(idx!==-1){db.users[idx].role=document.getElementById('em-role').value;db.users[idx].plan=document.getElementById('em-plan').value;saveDB(db)}
+  closeEditModal();buildTeam();showToast('Member updated');
+}
+
+// ── ADMIN DASHBOARD ────────────────────────────────────────
+function buildAdminDashboard(){
+  const user=getCurrentUser();if(!user)return;
+  if(user.plan!=='enterprise'||user.role!=='Administrator'){
+    document.getElementById('admin-stats').innerHTML='';
+    document.getElementById('admin-firm-header-wrap').innerHTML=emptyState('Enterprise Access Required','This view is available for enterprise administrators only');
+    return;
+  }
+  const db=getDB();
+  const firmMembers=db.users.filter(u=>u.org===user.org);
+  const firmAnalyses=firmMembers.flatMap(u=>u.analyses||[]);
+  const firmComplete=firmAnalyses.filter(a=>a.status==='complete');
+  const seatTotal=25;
+  const initials=user.org.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+  document.getElementById('admin-firm-header-wrap').innerHTML=`<div class="admin-firm-header">
+    <div class="admin-firm-avatar">${initials}</div>
+    <div><div class="admin-firm-name">${escH(user.org)}</div><div class="admin-firm-meta">${firmMembers.length} members &bull; Enterprise Plan</div></div>
+    <div class="admin-plan-badge">Enterprise</div>
+  </div>`;
+
+  const totalFindings=firmComplete.reduce((s,a)=>s+(a.findings||[]).length,0);
+  const critDocs=firmComplete.filter(a=>a.riskLevel==='critical').length;
+  document.getElementById('admin-stats').innerHTML=[
+    {label:'Total Members',value:firmMembers.length,iconCls:'blue',icon:'docs'},
+    {label:'Firm Analyses',value:firmComplete.length,iconCls:'green',icon:'check'},
+    {label:'Critical Documents',value:critDocs,iconCls:'red',icon:'alert'},
+    {label:'Total Findings',value:totalFindings,iconCls:'amber',icon:'clock'},
+  ].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}<div class="stat-icon ${s.iconCls}">${statIcon(s.icon,s.iconCls)}</div></div><div class="stat-value">${s.value}</div></div>`).join('');
+
+  const pct=Math.min((firmMembers.length/seatTotal)*100,100);
+  document.getElementById('admin-seat-panel').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+      <span style="font-size:28px;font-family:var(--ff-m);color:var(--t1)">${firmMembers.length}</span>
+      <span style="font-size:13px;color:var(--t3)">of ${seatTotal} seats used</span>
+    </div>
+    <div class="seat-bar-wrap"><div class="seat-bar" style="width:${pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--t3)"><span>${seatTotal-firmMembers.length} seats available</span><span>Contact us to expand</span></div>
+    <button class="btn btn-outline btn-sm" style="margin-top:16px;width:100%" onclick="navigate('team')">Manage Seats &rarr;</button>`;
+
+  const activityRows=firmMembers.map(m=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04)"><div style="width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:9px;font-weight:700;color:var(--t2);flex-shrink:0">${m.avatar}</div><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(m.name)}</div><div style="font-size:11px;color:var(--t3)">${m.role}</div></div><div style="font-family:var(--ff-m);font-size:11px;color:var(--t3)">${m.weeklyCount||0}<span style="color:rgba(0,0,0,0.25)"> this wk</span></div></div>`).join('');
+  document.getElementById('admin-activity').innerHTML=activityRows||emptyState('No members','Add members to track activity');
+
+  document.getElementById('admin-user-table-wrap').innerHTML=`<table class="admin-user-table"><thead><tr><th style="padding-left:16px">Member</th><th>Email</th><th>Role</th><th>Plan</th><th>Weekly Usage</th><th>Actions</th></tr></thead><tbody>
+    ${firmMembers.map(m=>`<tr>
+      <td style="padding-left:16px"><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:9px;font-weight:700;color:var(--t2)">${m.avatar}</div><span style="font-weight:600;color:var(--t1)">${escH(m.name)}</span>${m.id===user.id?'<span style="font-size:10px;color:var(--t3)">(you)</span>':''}</div></td>
+      <td style="font-size:12px;color:var(--t3)">${escH(m.email)}</td>
+      <td><span style="font-size:12px;font-weight:600;color:var(--t2)">${m.role}</span></td>
+      <td><span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,0.05);color:var(--t2);text-transform:uppercase;letter-spacing:0.06em">${m.plan||'free'}</span></td>
+      <td><span style="font-family:var(--ff-m);font-size:12px;color:var(--t2)">${m.weeklyCount||0}</span></td>
+      <td>${m.id!==user.id?`<div style="display:flex;gap:6px"><button class="btn btn-outline btn-xs" onclick="openEditModal('${m.id}')">Edit</button><button class="btn btn-danger btn-xs" onclick="removeMember('${m.id}');buildAdminDashboard()">Remove</button></div>`:'<span style="font-size:11px;color:var(--t3)">You</span>'}</td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ── FREEMIUM ───────────────────────────────────────────────
+function showFreemiumModal(){document.getElementById('freemium-modal').classList.add('show')}
+function closeFreemiumModal(){document.getElementById('freemium-modal').classList.remove('show')}
+
+// ── TOAST ─────────────────────────────────────────────────
+let toastTimer=null;
+function showToast(msg){document.getElementById('toast-msg').textContent=msg;document.getElementById('toast').classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),3200)}
+
+// ── SEARCH ────────────────────────────────────────────────
+function handleSearch(q){if(!q)return;const user=getCurrentUser();if(!user)return;const found=(user.analyses||[]).find(a=>a.name.toLowerCase().includes(q.toLowerCase()));if(found){openAnalysis(found.id);document.getElementById('global-search').value=''}}
+
+// ── PWA ───────────────────────────────────────────────────
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e});
+function showInstallPrompt(){if(deferredInstallPrompt)deferredInstallPrompt.prompt();else showToast('Open in browser and use "Install App" in the address bar')}
+
+// ── LOGOUT ────────────────────────────────────────────────
+function handleLogout(e){
+  e.stopPropagation();clearSession();
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('portal').classList.remove('hidden');
+  currentView=null;currentAnalysis=null;navBusy=false;
+  document.getElementById('l-email').value='';document.getElementById('l-pass').value='';
+  document.getElementById('l-error').classList.remove('show');switchPortalTab('login');
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('global-search').focus()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){if(currentView==='analyze')startAnalysis()}
+  if(e.key==='Escape'){dismissClear();closeFreemiumModal();closeEditModal();document.getElementById('global-search').blur()}
+});
+
+// ── HELPERS ───────────────────────────────────────────────
+function escH(s){const d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML}
+function fmtDate(d){return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+function catLabel(id){return CATEGORIES.find(c=>c.id===id)?.label||id}
+function riskColor(l){return({critical:'var(--critical)',high:'var(--high)',medium:'var(--medium)',low:'var(--low)',clear:'var(--clear)',pending:'var(--t3)'})[l]||'var(--t3)'}
+function riskBadge(l){if(!l||l==='pending')return '<span style="font-size:12px;color:var(--t3)">Pending</span>';const labels={critical:'Critical',high:'High',medium:'Medium',low:'Low',clear:'Clear'};return `<span class="risk-badge ${l}">${labels[l]||l}</span>`}
+function emptyState(title,sub){return `<div class="empty-state"><svg class="empty-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><circle cx="18" cy="18" r="14"/><path d="M18 12v6M18 22v2"/></svg><div class="empty-title">${escH(title)}</div><div class="empty-sub">${escH(sub)}</div></div>`}
+
+// ── INIT ──────────────────────────────────────────────────
+(function init(){
+  initDB();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  const ses=getSession();
+  if(ses){const user=getCurrentUser();if(user){launchApp(user);return}}
+})();
+</script>
+</body>
+</html>
